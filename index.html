@@ -1,0 +1,1791 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="description" content="Naser Agent — Next-gen AI automation. WhatsApp agents, voice AI, CRM automation deployed in 72 hours.">
+<meta name="theme-color" content="#050509">
+<title>Naser Agent — AI Automation Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Bebas+Neue&family=Noto+Kufi+Arabic:wght@300;400;500;600;700;900&display=swap" rel="stylesheet">
+<style>
+/* ══════════════════════════════════════════════════════
+   DESIGN TOKENS
+══════════════════════════════════════════════════════ */
+:root{
+  --bg:#050509;--bg2:#0a0a14;--bg3:#0f0f1a;
+  --glass:rgba(255,255,255,0.04);--glass2:rgba(255,255,255,0.07);
+  --border:rgba(255,255,255,0.06);--border2:rgba(255,255,255,0.12);
+  --white:#ffffff;--muted:rgba(255,255,255,0.5);--faint:rgba(255,255,255,0.2);
+  --gold:#f5c842;--goldDim:rgba(245,200,66,0.15);--goldBorder:rgba(245,200,66,0.3);
+  --violet:#7c3aed;--violetDim:rgba(124,58,237,0.12);--violetBorder:rgba(124,58,237,0.3);
+  --cyan:#06b6d4;--cyanDim:rgba(6,182,212,0.1);
+  --green:#10b981;--greenDim:rgba(16,185,129,0.1);
+  --red:#ef4444;
+  --r4:4px;--r8:8px;--r12:12px;--r16:16px;--r20:20px;--r24:24px;--r32:32px;
+  --sans:'Space Grotesk',system-ui,sans-serif;
+  --display:'Bebas Neue',sans-serif;
+  --arabic:'Noto Kufi Arabic',system-ui,sans-serif;
+  --expo:cubic-bezier(0.16,1,0.3,1);
+  --spring:cubic-bezier(0.34,1.56,0.64,1);
+  --nav-h:64px;
+}
+
+/* ══ RESET ══ */
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;-webkit-font-smoothing:antialiased}
+html{scroll-behavior:smooth;overflow-x:hidden}
+body{background:var(--bg);color:var(--white);font-family:var(--sans);overflow-x:hidden;cursor:auto}
+
+/* ══ SCROLL PROGRESS ══ */
+#scroll-prog{position:fixed;top:0;left:0;height:2px;background:linear-gradient(90deg,var(--gold),var(--violet));z-index:9999;width:0%;transition:width .1s linear;box-shadow:0 0 12px var(--gold)}
+
+/* ══ LOADING SCREEN ══ */
+#loader{position:fixed;inset:0;z-index:99000;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:32px;transition:opacity .8s var(--expo),transform .8s var(--expo)}
+#loader.out{opacity:0;transform:translateY(-20px);pointer-events:none}
+.loader-logo-wrap{position:relative;width:80px;height:80px}
+.loader-ring{position:absolute;inset:0;border-radius:50%;border:1px solid rgba(245,200,66,0.2);animation:loaderSpin 2s linear infinite}
+.loader-ring:nth-child(2){width:60px;height:60px;top:10px;left:10px;border-color:rgba(124,58,237,0.3);animation-direction:reverse;animation-duration:1.4s}
+.loader-n{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--display);font-size:32px;color:var(--gold);letter-spacing:2px}
+.loader-bar-wrap{width:200px;height:1px;background:rgba(255,255,255,0.08);border-radius:1px;overflow:hidden}
+.loader-bar{height:100%;width:0%;background:linear-gradient(90deg,var(--gold),var(--violet));border-radius:1px;transition:width .05s linear;box-shadow:0 0 8px var(--gold)}
+.loader-txt{font-size:11px;color:var(--faint);letter-spacing:3px;text-transform:uppercase}
+@keyframes loaderSpin{to{transform:rotate(360deg)}}
+
+/* ══ CANVAS / BG ══ */
+#bg-canvas{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.6}
+.noise-layer{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.018;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");background-size:180px}
+
+/* ══ PARALLAX ORBS ══ */
+.orb{position:fixed;border-radius:50%;pointer-events:none;filter:blur(80px);z-index:0}
+.orb-1{width:600px;height:600px;background:radial-gradient(circle,rgba(124,58,237,0.08) 0%,transparent 70%);top:-200px;right:-100px;animation:orbDrift 18s ease-in-out infinite}
+.orb-2{width:500px;height:500px;background:radial-gradient(circle,rgba(245,200,66,0.06) 0%,transparent 70%);bottom:-100px;left:-150px;animation:orbDrift 22s ease-in-out infinite reverse}
+.orb-3{width:400px;height:400px;background:radial-gradient(circle,rgba(6,182,212,0.05) 0%,transparent 70%);top:40%;left:40%;animation:orbDrift 14s ease-in-out infinite 4s}
+@keyframes orbDrift{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(40px,-30px) scale(1.05)}66%{transform:translate(-20px,50px) scale(.97)}}
+
+/* ══ NAV ══ */
+nav{position:fixed;top:0;left:0;right:0;z-index:500;height:var(--nav-h);display:flex;align-items:center;justify-content:space-between;padding:0 clamp(16px,4vw,40px);transition:all .4s var(--expo)}
+nav.scrolled{background:rgba(5,5,9,0.88);backdrop-filter:blur(32px) saturate(180%);border-bottom:1px solid var(--border)}
+.nav-logo{display:flex;align-items:center;gap:10px;cursor:pointer;text-decoration:none;background:none;border:none;color:inherit;font-family:inherit}
+.logo-icon{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,var(--gold),#e8a020);display:flex;align-items:center;justify-content:center;font-family:var(--display);font-size:18px;color:#000;position:relative;transition:transform .4s var(--spring),box-shadow .4s}
+.logo-icon::after{content:'';position:absolute;inset:-2px;border-radius:11px;background:linear-gradient(135deg,var(--gold),var(--violet));z-index:-1;opacity:0;transition:opacity .4s}
+.nav-logo:hover .logo-icon{transform:rotate(-8deg) scale(1.08);box-shadow:0 0 24px rgba(245,200,66,0.4)}
+.nav-logo:hover .logo-icon::after{opacity:1}
+.logo-text{font-family:var(--display);font-size:17px;letter-spacing:2px;color:var(--white)}
+.nav-links{display:flex;gap:2px;align-items:center}
+.nav-links a{background:none;border:none;color:var(--muted);font-family:var(--sans);font-size:13px;font-weight:500;padding:7px 15px;border-radius:100px;cursor:pointer;transition:all .25s;letter-spacing:.3px;text-decoration:none}
+.nav-links a:hover,.nav-links a.active{color:var(--white);background:var(--glass2)}
+.nav-right{display:flex;align-items:center;gap:8px}
+.btn-nav-ghost{background:none;border:1px solid var(--border2);color:var(--white);font-family:var(--sans);font-size:12px;font-weight:600;padding:8px 18px;border-radius:100px;cursor:pointer;transition:all .3s var(--expo);letter-spacing:.3px}
+.btn-nav-ghost:hover{background:var(--glass2);border-color:rgba(255,255,255,0.25);transform:translateY(-1px)}
+.btn-nav-cta{background:var(--gold);color:#000;font-family:var(--sans);font-size:12px;font-weight:700;padding:8px 20px;border-radius:100px;border:none;cursor:pointer;transition:all .3s var(--expo);letter-spacing:.3px}
+.btn-nav-cta:hover{background:#e8a020;transform:translateY(-1px);box-shadow:0 8px 24px rgba(245,200,66,0.3)}
+.lang-toggle{background:var(--glass);border:1px solid var(--border2);color:var(--white);font-family:var(--sans);font-size:12px;font-weight:600;padding:8px 16px;border-radius:100px;cursor:pointer;transition:all .3s;letter-spacing:.3px}
+.lang-toggle:hover{background:var(--glass2);border-color:var(--goldBorder)}
+.hamburger{display:none;background:var(--glass);border:1px solid var(--border2);border-radius:var(--r8);padding:8px;cursor:pointer;color:var(--white);line-height:0}
+.hamburger svg{width:18px;height:18px}
+.mobile-menu{display:none;position:fixed;top:var(--nav-h);left:0;right:0;z-index:499;background:rgba(5,5,9,0.97);border-bottom:1px solid var(--border);padding:16px;flex-direction:column;gap:2px;backdrop-filter:blur(32px)}
+.mobile-menu.open{display:flex}
+.mobile-menu a{background:none;border:none;color:var(--muted);font-family:var(--sans);font-size:14px;font-weight:500;padding:12px 16px;border-radius:var(--r8);cursor:pointer;text-align:left;text-decoration:none;transition:all .2s}
+.mobile-menu a:hover{color:var(--white);background:var(--glass2)}
+
+/* ══ PAGES ══ */
+.page{display:none;padding-top:var(--nav-h);min-height:100vh;position:relative;z-index:10}
+.page.active{display:block;animation:pageIn .6s var(--expo) both}
+@keyframes pageIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+
+/* ══ REVEAL ANIMATIONS ══ */
+.reveal{opacity:0;transform:translateY(30px);transition:opacity .8s var(--expo),transform .8s var(--expo)}
+.reveal.in{opacity:1;transform:translateY(0)}
+.reveal-left{opacity:0;transform:translateX(-40px);transition:opacity .8s var(--expo),transform .8s var(--expo)}
+.reveal-left.in{opacity:1;transform:translateX(0)}
+.reveal-right{opacity:0;transform:translateX(40px);transition:opacity .8s var(--expo),transform .8s var(--expo)}
+.reveal-right.in{opacity:1;transform:translateX(0)}
+.reveal-scale{opacity:0;transform:scale(.94);transition:opacity .7s var(--expo),transform .7s var(--expo)}
+.reveal-scale.in{opacity:1;transform:scale(1)}
+.delay-1{transition-delay:.1s!important}
+.delay-2{transition-delay:.2s!important}
+.delay-3{transition-delay:.3s!important}
+.delay-4{transition-delay:.4s!important}
+.delay-5{transition-delay:.5s!important}
+.delay-6{transition-delay:.6s!important}
+
+/* ══ HERO ══ */
+.hero{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 clamp(20px,5vw,60px);text-align:center;position:relative;overflow:hidden}
+.hero-grid-bg{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,0.02) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.02) 1px,transparent 1px);background-size:60px 60px;mask-image:radial-gradient(ellipse 80% 60% at 50% 50%,black,transparent);pointer-events:none}
+.hero-content{position:relative;z-index:2;max-width:900px}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;background:var(--goldDim);border:1px solid var(--goldBorder);border-radius:100px;padding:6px 16px 6px 10px;margin-bottom:32px;cursor:default}
+.badge-pulse{width:20px;height:20px;border-radius:50%;background:rgba(245,200,66,0.15);display:flex;align-items:center;justify-content:center;position:relative}
+.badge-pulse::after{content:'';position:absolute;inset:-4px;border-radius:50%;border:1px solid rgba(245,200,66,0.4);animation:badgePulse 2s ease infinite}
+.badge-dot{width:7px;height:7px;border-radius:50%;background:var(--gold);box-shadow:0 0 8px var(--gold)}
+.badge-txt{font-size:12px;font-weight:600;color:var(--gold);letter-spacing:.5px}
+@keyframes badgePulse{0%,100%{transform:scale(1);opacity:.8}50%{transform:scale(1.4);opacity:0}}
+.hero-h1{font-family:var(--display);font-size:clamp(3.5rem,10vw,8rem);line-height:.95;letter-spacing:2px;margin-bottom:24px;position:relative}
+.h1-line-1{display:block;color:var(--white);position:relative}
+.h1-line-2{display:block;-webkit-text-stroke:1px rgba(245,200,66,0.7);color:transparent;position:relative}
+.h1-line-2::after{content:attr(data-text);position:absolute;inset:0;background:linear-gradient(135deg,var(--gold),#e8a020);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;clip-path:inset(0 100% 0 0);animation:textReveal 1.2s var(--expo) 0.6s forwards}
+@keyframes textReveal{to{clip-path:inset(0 0% 0 0)}}
+.hero-sub{font-size:clamp(15px,2.5vw,18px);color:var(--muted);max-width:540px;margin:0 auto 40px;line-height:1.8;font-weight:400;letter-spacing:.1px}
+.hero-actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-bottom:72px}
+.btn-primary{background:var(--gold);color:#000;font-family:var(--sans);font-size:14px;font-weight:700;padding:14px 32px;border-radius:100px;border:none;cursor:pointer;transition:all .35s var(--expo);letter-spacing:.3px;display:inline-flex;align-items:center;gap:8px;position:relative;overflow:hidden}
+.btn-primary::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.2),transparent);opacity:0;transition:opacity .3s}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 16px 40px rgba(245,200,66,0.35)}
+.btn-primary:hover::before{opacity:1}
+.btn-primary .arrow{transition:transform .3s var(--spring)}
+.btn-primary:hover .arrow{transform:translateX(4px)}
+.btn-ghost{background:transparent;color:var(--white);font-family:var(--sans);font-size:14px;font-weight:500;padding:14px 32px;border-radius:100px;border:1px solid var(--border2);cursor:pointer;transition:all .3s var(--expo);letter-spacing:.3px}
+.btn-ghost:hover{background:var(--glass2);border-color:rgba(255,255,255,.25);transform:translateY(-2px)}
+.stats-bar{display:flex;gap:clamp(20px,5vw,64px);justify-content:center;flex-wrap:wrap;padding:28px 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border);margin-bottom:48px;width:100%}
+.stat{text-align:center}
+.stat-n{font-family:var(--display);font-size:clamp(1.8rem,5vw,2.8rem);color:var(--gold);letter-spacing:1px;display:block;line-height:1}
+.stat-l{font-size:12px;color:var(--faint);margin-top:5px;display:block;letter-spacing:.3px}
+/* Hero 3D Dashboard */
+.hero-dash{position:relative;width:100%;max-width:860px;margin:0 auto;transform:perspective(1200px) rotateX(12deg) rotateY(-2deg);transform-style:preserve-3d;transition:transform .6s var(--expo)}
+.hero-dash:hover{transform:perspective(1200px) rotateX(4deg) rotateY(0deg)}
+.hd-wrap{background:rgba(10,10,20,0.9);border:1px solid var(--border2);border-radius:var(--r20);overflow:hidden;box-shadow:0 60px 120px rgba(0,0,0,.7),0 0 0 1px rgba(255,255,255,.04),inset 0 1px 0 rgba(255,255,255,.08);backdrop-filter:blur(20px)}
+.hd-bar{background:rgba(255,255,255,0.03);border-bottom:1px solid var(--border);padding:10px 16px;display:flex;align-items:center;gap:8px}
+.hd-dot{width:10px;height:10px;border-radius:50%}
+.hd-title{margin-left:8px;font-size:12px;color:rgba(255,255,255,.2);letter-spacing:.5px}
+.hd-body{padding:20px;display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.hd-card{background:var(--glass);border:1px solid var(--border);border-radius:var(--r12);padding:16px;position:relative;overflow:hidden;transition:all .4s}
+.hd-card:hover{background:var(--glass2);border-color:var(--border2);transform:translateY(-2px)}
+.hd-card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(245,200,66,.5),transparent);opacity:0;transition:opacity .4s}
+.hd-card:hover::before{opacity:1}
+.hd-label{font-size:10px;font-weight:600;color:var(--faint);letter-spacing:.8px;text-transform:uppercase;margin-bottom:8px}
+.hd-value{font-family:var(--display);font-size:26px;color:var(--white);letter-spacing:1px;margin-bottom:4px}
+.hd-delta{font-size:11px;font-weight:600;color:var(--green);display:flex;align-items:center;gap:3px}
+.hd-delta.warn{color:var(--gold)}
+.hd-spark{height:28px;width:100%;margin-top:8px}
+.hd-wide{grid-column:span 2;background:var(--glass);border:1px solid var(--border);border-radius:var(--r12);padding:16px}
+.hd-bars{display:flex;align-items:flex-end;gap:5px;height:48px;margin-top:8px}
+.hd-b{flex:1;border-radius:3px 3px 0 0;transition:height .8s var(--expo),background .3s;cursor:pointer}
+.hd-b:hover{filter:brightness(1.3)}
+
+/* ══ SECTIONS ══ */
+.section{padding:clamp(60px,10vw,120px) clamp(20px,5vw,60px);width:100%;max-width:100%;box-sizing:border-box;overflow-x:hidden}
+.inner{max-width:1100px;margin:0 auto;width:100%;box-sizing:border-box}
+.eyebrow{font-size:11px;font-weight:700;color:var(--gold);letter-spacing:2.5px;text-transform:uppercase;margin-bottom:12px;display:block}
+.section-h{font-family:var(--display);font-size:clamp(2rem,6vw,4rem);letter-spacing:1px;color:var(--white);line-height:1.05;margin-bottom:16px}
+.section-sub{font-size:clamp(14px,2vw,16px);color:var(--muted);line-height:1.8;max-width:560px;letter-spacing:.1px;margin-bottom:40px}
+
+/* ══ GLASSY CARDS ══ */
+.g-card{background:var(--glass);border:1px solid var(--border);border-radius:var(--r20);padding:clamp(20px,4vw,32px);position:relative;overflow:hidden;transition:all .4s var(--expo)}
+.g-card::after{content:'';position:absolute;inset:0;border-radius:var(--r20);background:linear-gradient(135deg,rgba(255,255,255,.04),transparent 50%);pointer-events:none}
+.g-card:hover{border-color:var(--border2);transform:translateY(-4px);box-shadow:0 24px 60px rgba(0,0,0,.4)}
+.g-card:hover::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(245,200,66,.5),transparent);pointer-events:none}
+.card-icon{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;margin-bottom:20px;position:relative}
+.card-icon.gold{background:var(--goldDim);border:1px solid var(--goldBorder)}
+.card-icon.violet{background:var(--violetDim);border:1px solid var(--violetBorder)}
+.card-icon.cyan{background:var(--cyanDim);border:1px solid rgba(6,182,212,0.3)}
+.card-title{font-size:17px;font-weight:700;color:var(--white);letter-spacing:-.3px;margin-bottom:10px}
+.card-desc{font-size:13px;color:var(--muted);line-height:1.7;letter-spacing:.1px}
+.card-tag{position:absolute;top:20px;right:20px;background:var(--goldDim);border:1px solid var(--goldBorder);border-radius:100px;padding:3px 12px;font-size:10px;font-weight:700;color:var(--gold);letter-spacing:.5px}
+.card-metric{font-family:var(--display);font-size:clamp(2rem,5vw,3rem);color:var(--gold);letter-spacing:1px;margin-top:16px}
+
+/* ══ BENTO GRID ══ */
+.bento{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.bento .wide{grid-column:span 2}
+@media(max-width:900px){.bento{grid-template-columns:1fr 1fr}.bento .wide{grid-column:span 2}}
+@media(max-width:600px){.bento{grid-template-columns:1fr}.bento .wide{grid-column:span 1}}
+
+/* ══ HOW IT WORKS ══ */
+.flow-wrap{display:flex;flex-direction:column;gap:0;margin-top:48px;position:relative}
+.flow-wrap::before{content:'';position:absolute;left:27px;top:28px;bottom:28px;width:1px;background:linear-gradient(180deg,var(--goldBorder),rgba(124,58,237,.3),transparent);z-index:0}
+.flow-item{display:flex;gap:24px;align-items:flex-start;padding:24px 0;position:relative;z-index:1;cursor:default;transition:all .3s}
+.flow-item:hover .flow-num{background:var(--goldDim);border-color:var(--goldBorder);transform:scale(1.1)}
+.flow-num{width:56px;height:56px;flex-shrink:0;border-radius:50%;background:var(--glass);border:1px solid var(--border2);display:flex;align-items:center;justify-content:center;font-family:var(--display);font-size:20px;color:var(--gold);transition:all .4s var(--spring)}
+.flow-content{padding-top:6px}
+.flow-content h3{font-size:17px;font-weight:700;color:var(--white);margin-bottom:6px;letter-spacing:-.2px}
+.flow-content p{font-size:14px;color:var(--muted);line-height:1.7}
+
+/* ══════════════════════════════════════════
+   N8N WORKFLOW SECTION
+══════════════════════════════════════════ */
+.workflow-section{padding:clamp(60px,10vw,120px) 0;width:100%;overflow:hidden;background:var(--bg);border-top:1px solid var(--border);border-bottom:1px solid var(--border);position:relative}
+.workflow-section::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 60% 50% at 50% 50%,rgba(124,58,237,0.07),transparent);pointer-events:none}
+.workflow-inner{max-width:1200px;margin:0 auto;padding:0 clamp(20px,5vw,60px)}
+.workflow-header{text-align:center;margin-bottom:56px}
+/* N8N Canvas */
+.n8n-scene{position:relative;width:100%;height:560px;perspective:1200px}
+.n8n-canvas-wrap{position:absolute;inset:0;transform:rotateX(18deg) rotateY(-4deg) scale(1);transform-style:preserve-3d;transform-origin:center 60%;transition:transform 1.2s cubic-bezier(.16,1,.3,1)}
+.n8n-canvas-wrap.hovered{transform:rotateX(6deg) rotateY(-1deg) scale(1.02)}
+.n8n-svg-layer{position:absolute;inset:0;z-index:1}
+.n8n-nodes-layer{position:absolute;inset:0;z-index:2}
+/* Floor grid */
+.n8n-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(124,58,237,0.08) 1px,transparent 1px),linear-gradient(90deg,rgba(124,58,237,0.08) 1px,transparent 1px);background-size:48px 48px;border-radius:20px;z-index:0}
+.n8n-grid::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 80% 50% at 50% 100%,rgba(124,58,237,0.12),transparent 60%),radial-gradient(ellipse 60% 40% at 50% 0%,rgba(0,0,0,0.6),transparent);border-radius:20px}
+/* Node base */
+.n8n-node{position:absolute;display:flex;flex-direction:column;align-items:center;gap:0;cursor:pointer;z-index:3;transition:transform .3s var(--spring),filter .3s}
+.n8n-node:hover{transform:translateY(-6px) scale(1.04);filter:drop-shadow(0 0 20px var(--node-glow,rgba(245,200,66,0.5)))}
+.n8n-node-body{background:rgba(12,12,22,0.95);border:1px solid var(--node-border,rgba(255,255,255,0.12));border-radius:16px;padding:12px 16px;min-width:130px;backdrop-filter:blur(24px);box-shadow:0 8px 32px rgba(0,0,0,0.6),0 0 0 1px rgba(255,255,255,0.04),inset 0 1px 0 rgba(255,255,255,0.08);position:relative;overflow:hidden;transition:border-color .3s,box-shadow .3s}
+.n8n-node-body::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--node-accent,var(--gold)),transparent);opacity:0.8}
+.n8n-node-body::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 80% 60% at 50% -20%,var(--node-glow-bg,rgba(245,200,66,0.06)),transparent);pointer-events:none}
+.n8n-node:hover .n8n-node-body{border-color:var(--node-accent,var(--gold));box-shadow:0 16px 48px rgba(0,0,0,0.8),0 0 32px var(--node-glow,rgba(245,200,66,0.2)),inset 0 1px 0 rgba(255,255,255,0.12)}
+.n8n-node-icon{font-size:22px;margin-bottom:6px;display:block;text-align:center;line-height:1}
+.n8n-node-label{font-size:10px;font-weight:700;color:var(--white);letter-spacing:.8px;text-transform:uppercase;text-align:center;display:block}
+.n8n-node-sub{font-size:9px;color:var(--muted);letter-spacing:.3px;text-align:center;display:block;margin-top:3px}
+.n8n-node-status{display:flex;align-items:center;gap:4px;margin-top:8px;justify-content:center}
+.n8n-status-dot{width:5px;height:5px;border-radius:50%;animation:statusPulse 2s ease infinite}
+.n8n-status-txt{font-size:9px;color:var(--muted);letter-spacing:.3px}
+@keyframes statusPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(1.3)}}
+/* connector port */
+.n8n-node-connector{position:absolute;width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.25);transition:all .2s}
+.n8n-node-connector.right{right:-5px;top:50%;transform:translateY(-50%)}
+.n8n-node-connector.left{left:-5px;top:50%;transform:translateY(-50%)}
+.n8n-node:hover .n8n-node-connector{background:var(--node-accent,var(--gold));border-color:var(--node-accent,var(--gold));box-shadow:0 0 8px var(--node-glow,rgba(245,200,66,0.6))}
+/* Data flow particles on SVG paths */
+.flow-particle{animation:flowAlong linear infinite}
+@keyframes flowAlong{from{offset-distance:0%}to{offset-distance:100%}}
+/* Execution badge */
+.exec-badge{position:absolute;top:-10px;right:-10px;background:var(--node-accent,var(--gold));color:#000;font-size:9px;font-weight:800;padding:2px 7px;border-radius:100px;letter-spacing:.5px;animation:execPop .3s var(--spring) both}
+@keyframes execPop{from{transform:scale(0)}to{transform:scale(1)}}
+/* n8n floating stats */
+.n8n-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:32px}
+@media(max-width:700px){.n8n-stats{grid-template-columns:1fr 1fr}}
+.n8n-stat{background:var(--glass);border:1px solid var(--border);border-radius:var(--r12);padding:16px;text-align:center}
+.n8n-stat-n{font-family:var(--display);font-size:22px;color:var(--gold);letter-spacing:.5px;display:block}
+.n8n-stat-l{font-size:10px;color:var(--faint);letter-spacing:.5px;text-transform:uppercase;margin-top:3px;display:block}
+/* Tooltip */
+.n8n-tooltip{position:absolute;bottom:calc(100% + 14px);left:50%;transform:translateX(-50%);background:rgba(10,10,22,0.98);border:1px solid var(--border2);border-radius:10px;padding:10px 14px;min-width:160px;pointer-events:none;opacity:0;transition:opacity .2s,transform .2s;transform:translateX(-50%) translateY(6px);z-index:99;backdrop-filter:blur(16px)}
+.n8n-node:hover .n8n-tooltip{opacity:1;transform:translateX(-50%) translateY(0)}
+.n8n-tooltip::after{content:'';position:absolute;top:100%;left:50%;transform:translateX(-50%);border:6px solid transparent;border-top-color:rgba(10,10,22,0.98)}
+.n8n-tt-title{font-size:11px;font-weight:700;color:var(--white);margin-bottom:4px;display:block}
+.n8n-tt-line{font-size:10px;color:var(--muted);display:flex;justify-content:space-between;gap:16px;margin-bottom:2px}
+.n8n-tt-val{color:var(--gold);font-weight:600}
+
+/* ══ PRICING ══ */
+.pricing-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:1000px;margin:0 auto}
+@media(max-width:900px){.pricing-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.pricing-grid{grid-template-columns:1fr}}
+.pc{background:var(--glass);border:1px solid var(--border);border-radius:var(--r20);padding:clamp(20px,4vw,36px);position:relative;transition:all .4s var(--expo);overflow:hidden}
+.pc:hover{border-color:var(--border2);transform:translateY(-6px);box-shadow:0 32px 80px rgba(0,0,0,.5)}
+.pc.featured{border-color:rgba(245,200,66,0.3);background:linear-gradient(180deg,rgba(245,200,66,0.04),var(--glass))}
+.pc.featured::after{content:'POPULAR';position:absolute;top:0;left:50%;transform:translateX(-50%);background:var(--gold);color:#000;font-size:10px;font-weight:800;padding:4px 14px;border-radius:0 0 10px 10px;letter-spacing:1.5px}
+.pc-tier{font-size:11px;font-weight:700;color:var(--faint);letter-spacing:2px;text-transform:uppercase;display:block;margin-bottom:12px}
+.pc-price{font-family:var(--display);font-size:clamp(2rem,5vw,2.8rem);color:var(--white);letter-spacing:1px;margin-bottom:8px}
+.pc-desc{font-size:13px;color:var(--muted);line-height:1.7;margin-bottom:20px}
+.pc-divider{border:none;border-top:1px solid var(--border);margin-bottom:20px}
+.pc-features{list-style:none;margin-bottom:28px}
+.pc-features li{font-size:13px;color:rgba(255,255,255,.65);padding:8px 0;display:flex;align-items:flex-start;gap:10px;border-bottom:1px solid rgba(255,255,255,.04);line-height:1.5}
+.pc-features li:last-child{border:none}
+.pc-check{color:var(--gold);flex-shrink:0;margin-top:2px;font-size:12px}
+.pc-btn{width:100%;padding:12px;border-radius:100px;font-family:var(--sans);font-size:13px;font-weight:700;cursor:pointer;transition:all .3s var(--expo);letter-spacing:.2px;border:1px solid var(--border2);background:transparent;color:var(--white)}
+.pc-btn:hover{background:var(--glass2);transform:translateY(-1px)}
+.pc.featured .pc-btn{background:var(--gold);color:#000;border:none}
+.pc.featured .pc-btn:hover{background:#e8a020;box-shadow:0 8px 24px rgba(245,200,66,0.3)}
+
+/* ══ TESTIMONIALS ══ */
+.testi-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media(max-width:900px){.testi-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.testi-grid{grid-template-columns:1fr}}
+.tc{background:var(--glass);border:1px solid var(--border);border-radius:var(--r20);padding:clamp(20px,4vw,28px);transition:all .4s var(--expo)}
+.tc:hover{border-color:var(--border2);transform:translateY(-4px)}
+.tc-stars{font-size:14px;color:var(--gold);margin-bottom:14px;letter-spacing:2px}
+.tc-text{font-size:14px;color:rgba(255,255,255,.7);line-height:1.75;margin-bottom:20px;font-style:italic}
+.tc-author{display:flex;align-items:center;gap:12px}
+.tc-av{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#fff;flex-shrink:0}
+.tc-name{font-size:14px;font-weight:700;color:var(--white);display:block;letter-spacing:-.2px}
+.tc-role{font-size:12px;color:var(--faint);display:block;margin-top:2px}
+
+/* ══════════════════════════════════════════
+   CINEMATIC AI DEMO
+══════════════════════════════════════════ */
+.demo-cinematic{position:relative;min-height:100vh;overflow:hidden;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:var(--nav-h)}
+/* Starfield background */
+#demo-stars{position:absolute;inset:0;z-index:0;pointer-events:none}
+/* Scan lines overlay */
+.scanlines{position:absolute;inset:0;z-index:1;pointer-events:none;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.03) 2px,rgba(0,0,0,0.03) 4px);animation:scanMove 8s linear infinite}
+@keyframes scanMove{from{background-position:0 0}to{background-position:0 100px}}
+/* Vignette */
+.demo-vignette{position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse 90% 90% at 50% 50%,transparent 40%,rgba(5,5,9,0.8) 100%)}
+/* Top HUD bar */
+.demo-hud-top{position:relative;z-index:10;width:100%;padding:16px clamp(16px,4vw,48px) 0;display:flex;align-items:center;justify-content:space-between}
+.hud-brand{display:flex;align-items:center;gap:10px}
+.hud-logo{width:28px;height:28px;border-radius:7px;background:linear-gradient(135deg,var(--gold),#e8a020);display:flex;align-items:center;justify-content:center;font-family:var(--display);font-size:14px;color:#000}
+.hud-title{font-family:var(--display);font-size:14px;color:var(--white);letter-spacing:2px}
+.hud-tag{font-size:10px;font-weight:700;color:var(--gold);letter-spacing:1.5px;text-transform:uppercase;padding:3px 10px;background:var(--goldDim);border:1px solid var(--goldBorder);border-radius:100px}
+.hud-metrics{display:flex;gap:24px}
+.hud-metric{text-align:right}
+.hud-metric-n{font-family:var(--display);font-size:16px;color:var(--gold);letter-spacing:.5px;display:block;line-height:1}
+.hud-metric-l{font-size:9px;color:var(--faint);letter-spacing:1px;text-transform:uppercase;display:block;margin-top:2px}
+/* Corner decorations */
+.corner-deco{position:absolute;width:60px;height:60px;z-index:5;pointer-events:none}
+.corner-deco.tl{top:80px;left:16px;border-top:1px solid rgba(245,200,66,0.3);border-left:1px solid rgba(245,200,66,0.3)}
+.corner-deco.tr{top:80px;right:16px;border-top:1px solid rgba(245,200,66,0.3);border-right:1px solid rgba(245,200,66,0.3)}
+.corner-deco.bl{bottom:16px;left:16px;border-bottom:1px solid rgba(245,200,66,0.3);border-left:1px solid rgba(245,200,66,0.3)}
+.corner-deco.br{bottom:16px;right:16px;border-bottom:1px solid rgba(245,200,66,0.3);border-right:1px solid rgba(245,200,66,0.3)}
+/* Main demo stage */
+.demo-stage{position:relative;z-index:10;width:100%;max-width:1100px;margin:0 auto;padding:24px clamp(16px,4vw,48px) 48px;display:grid;grid-template-columns:1fr 420px;gap:32px;align-items:start}
+@media(max-width:900px){.demo-stage{grid-template-columns:1fr;gap:24px}}
+/* Left panel - info */
+.demo-info-panel{display:flex;flex-direction:column;gap:20px}
+.demo-info-title{font-family:var(--display);font-size:clamp(2rem,5vw,3.5rem);color:var(--white);line-height:.95;letter-spacing:1px}
+.demo-info-title span{display:block;-webkit-text-stroke:1px rgba(245,200,66,0.6);color:transparent;background:linear-gradient(135deg,var(--gold),#ff9900);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.demo-info-sub{font-size:14px;color:var(--muted);line-height:1.7;max-width:380px}
+/* Floating metric cards */
+.demo-metrics{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.demo-metric-card{background:rgba(10,10,20,0.85);border:1px solid var(--border2);border-radius:var(--r12);padding:14px 16px;backdrop-filter:blur(16px);position:relative;overflow:hidden;transition:all .3s}
+.demo-metric-card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(245,200,66,0.4),transparent)}
+.demo-metric-card:hover{border-color:rgba(245,200,66,0.25);transform:translateY(-2px)}
+.dmc-n{font-family:var(--display);font-size:24px;color:var(--gold);letter-spacing:.5px;display:block;line-height:1}
+.dmc-l{font-size:10px;color:var(--faint);letter-spacing:.8px;text-transform:uppercase;margin-top:4px;display:block}
+/* Quick action chips */
+.demo-quick-actions{display:flex;flex-direction:column;gap:6px}
+.demo-quick-label{font-size:10px;color:var(--faint);letter-spacing:1px;text-transform:uppercase;margin-bottom:2px}
+.demo-chips{display:flex;gap:6px;flex-wrap:wrap}
+/* Holographic chat shell */
+.holo-chat{position:relative}
+.holo-chat::before{content:'';position:absolute;inset:-1px;border-radius:22px;background:linear-gradient(135deg,rgba(245,200,66,0.3),rgba(124,58,237,0.2),rgba(6,182,212,0.1));z-index:-1;animation:holoBorder 4s ease infinite}
+@keyframes holoBorder{0%,100%{opacity:.6;transform:scale(1)}50%{opacity:1;transform:scale(1.001)}}
+.holo-chat-shell{background:rgba(6,6,16,0.97);border:1px solid rgba(255,255,255,0.08);border-radius:20px;overflow:hidden;backdrop-filter:blur(32px);box-shadow:0 40px 100px rgba(0,0,0,.8),0 0 60px rgba(124,58,237,0.08),inset 0 1px 0 rgba(255,255,255,.06)}
+/* Chat top bar */
+.chat-cin-top{background:rgba(255,255,255,.02);border-bottom:1px solid rgba(255,255,255,.05);padding:14px 18px;display:flex;align-items:center;justify-content:space-between}
+.chat-cin-left{display:flex;align-items:center;gap:10px}
+.chat-cin-av{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--gold),#e8a020);display:flex;align-items:center;justify-content:center;font-family:var(--display);font-size:14px;color:#000;position:relative}
+.chat-cin-av::after{content:'';position:absolute;inset:-2px;border-radius:50%;border:1px solid rgba(245,200,66,0.3);animation:avGlow 2s ease infinite}
+@keyframes avGlow{0%,100%{opacity:.6;transform:scale(1)}50%{opacity:1;transform:scale(1.06)}}
+.chat-cin-name{font-size:13px;font-weight:700;color:var(--white);display:block;letter-spacing:-.1px}
+.chat-cin-status{font-size:10px;color:var(--green);display:flex;align-items:center;gap:4px}
+.chat-cin-status::before{content:'';width:5px;height:5px;border-radius:50%;background:var(--green);box-shadow:0 0 6px var(--green);flex-shrink:0;animation:statusPulse 2s ease infinite}
+.chat-cin-right{display:flex;gap:8px;align-items:center}
+.cin-hud-badge{background:rgba(245,200,66,0.08);border:1px solid rgba(245,200,66,0.2);border-radius:100px;padding:3px 10px;font-size:9px;font-weight:700;color:var(--gold);letter-spacing:.8px}
+/* Messages area */
+.chat-cin-msgs{padding:16px;min-height:320px;max-height:360px;overflow-y:auto;display:flex;flex-direction:column;gap:12px}
+.chat-cin-msgs::-webkit-scrollbar{width:2px}
+.chat-cin-msgs::-webkit-scrollbar-thumb{background:rgba(245,200,66,0.2);border-radius:1px}
+.cin-msg{display:flex;gap:10px;align-items:flex-start;animation:cinMsgIn .5s cubic-bezier(.16,1,.3,1) both}
+.cin-msg.user{flex-direction:row-reverse}
+@keyframes cinMsgIn{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+.cin-msg-av{width:28px;height:28px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:800;font-family:var(--display);position:relative}
+.cin-msg-av.bot{background:linear-gradient(135deg,var(--gold),#e8a020);color:#000}
+.cin-msg-av.user{background:rgba(124,58,237,0.2);border:1px solid rgba(124,58,237,0.3);color:rgba(255,255,255,0.6)}
+.cin-bubble{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:14px;border-top-left-radius:4px;padding:10px 14px;font-size:12.5px;color:rgba(255,255,255,.85);line-height:1.65;max-width:85%;position:relative;white-space:pre-wrap}
+.cin-msg.user .cin-bubble{border-radius:14px;border-top-right-radius:4px;background:rgba(124,58,237,0.12);border-color:rgba(124,58,237,0.2)}
+.cin-bubble::before{content:'';position:absolute;inset:0;border-radius:inherit;background:linear-gradient(135deg,rgba(255,255,255,.03),transparent);pointer-events:none}
+/* typing */
+.cin-typing span{display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--gold);margin:0 2px;animation:typeDot 1s ease infinite}
+.cin-typing span:nth-child(2){animation-delay:.15s}.cin-typing span:nth-child(3){animation-delay:.3s}
+@keyframes typeDot{0%,80%,100%{transform:translateY(0);opacity:.5}40%{transform:translateY(-6px);opacity:1}}
+/* Chat chips */
+.cin-chips{display:flex;gap:6px;flex-wrap:wrap;padding:0 16px 8px}
+.cin-chip{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:100px;padding:5px 12px;font-size:11px;font-weight:600;color:var(--muted);cursor:pointer;transition:all .2s;letter-spacing:.2px}
+.cin-chip:hover{background:var(--goldDim);border-color:var(--goldBorder);color:var(--gold)}
+/* Chat input */
+.chat-cin-foot{border-top:1px solid rgba(255,255,255,.05);padding:12px;display:flex;gap:8px;align-items:center;background:rgba(0,0,0,.2)}
+.cin-inp{flex:1;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.08);border-radius:100px;padding:10px 18px;color:var(--white);font-family:var(--sans);font-size:13px;outline:none;transition:all .25s}
+.cin-inp:focus{border-color:rgba(245,200,66,.4);background:rgba(255,255,255,0.07);box-shadow:0 0 20px rgba(245,200,66,0.06)}
+.cin-send{background:linear-gradient(135deg,var(--gold),#e8a020);color:#000;border:none;border-radius:50%;width:36px;height:36px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .25s var(--spring);font-size:14px;font-weight:700}
+.cin-send:hover{transform:scale(1.1);box-shadow:0 0 20px rgba(245,200,66,0.4)}
+
+/* ══ ADMIN ══ */
+.admin-login{display:flex;align-items:center;justify-content:center;min-height:calc(100vh - var(--nav-h));padding:32px}
+.login-card{background:var(--glass);border:1px solid var(--border2);border-radius:var(--r24);padding:clamp(28px,5vw,48px);width:100%;max-width:400px}
+.login-brand{width:52px;height:52px;background:linear-gradient(135deg,var(--gold),#e8a020);border-radius:14px;display:flex;align-items:center;justify-content:center;margin:0 auto 24px;font-family:var(--display);font-size:26px;color:#000;box-shadow:0 8px 24px rgba(245,200,66,0.3)}
+.login-h{font-family:var(--display);font-size:28px;color:var(--white);text-align:center;letter-spacing:1px;margin-bottom:4px}
+.login-sub{font-size:13px;color:var(--faint);text-align:center;margin-bottom:32px}
+.field{margin-bottom:16px}
+.field label{font-size:11px;font-weight:700;color:var(--faint);letter-spacing:1px;text-transform:uppercase;display:block;margin-bottom:8px}
+.field input{width:100%;background:rgba(0,0,0,.3);border:1px solid var(--border2);border-radius:var(--r12);padding:12px 16px;color:var(--white);font-family:var(--sans);font-size:14px;outline:none;transition:border .25s}
+.field input:focus{border-color:rgba(245,200,66,.5)}
+.login-btn{width:100%;padding:14px;background:var(--gold);color:#000;border:none;border-radius:100px;font-family:var(--sans);font-size:14px;font-weight:800;cursor:pointer;transition:all .3s var(--expo);letter-spacing:.3px;margin-top:8px}
+.login-btn:hover{background:#e8a020;transform:translateY(-2px);box-shadow:0 12px 32px rgba(245,200,66,0.3)}
+.login-hint{text-align:center;margin-top:14px;font-size:12px;color:rgba(255,255,255,.15)}
+.login-err{display:none;background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.25);border-radius:var(--r8);padding:10px 14px;font-size:13px;color:var(--red);margin-bottom:12px;text-align:center}
+.login-err.show{display:block}
+.dash-wrap{padding:clamp(20px,4vw,32px)}
+.dash-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;flex-wrap:wrap;gap:12px}
+.dash-title{font-family:var(--display);font-size:clamp(1.5rem,4vw,2rem);letter-spacing:1px;color:var(--white)}
+.online-badge{background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.25);color:var(--green);padding:6px 14px;border-radius:100px;font-size:11px;font-weight:700;letter-spacing:.5px;display:flex;align-items:center;gap:6px}
+.online-badge::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 6px var(--green)}
+.kpi-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:16px}
+@media(max-width:900px){.kpi-grid{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:500px){.kpi-grid{grid-template-columns:1fr 1fr}}
+.kpi{background:var(--glass);border:1px solid var(--border);border-radius:var(--r16);padding:18px;transition:all .3s}
+.kpi:hover{background:var(--glass2);border-color:var(--border2)}
+.kpi-label{font-size:10px;color:var(--faint);letter-spacing:.8px;text-transform:uppercase;display:block;margin-bottom:8px}
+.kpi-num{font-family:var(--display);font-size:clamp(1.2rem,3vw,1.6rem);color:var(--white);letter-spacing:.5px;display:block}
+.kpi-chg{font-size:11px;font-weight:700;display:block;margin-top:4px}
+.kpi-chg.up{color:var(--green)}.kpi-chg.down{color:var(--red)}
+.chart-block{background:var(--glass);border:1px solid var(--border);border-radius:var(--r16);padding:20px;margin-bottom:14px}
+.chart-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.chart-title{font-size:13px;font-weight:600;color:rgba(255,255,255,.7)}
+.chart-period{font-size:11px;color:var(--faint)}
+.bars-row{display:flex;align-items:flex-end;gap:6px;height:90px}
+.b-wrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px}
+.b-bar{width:100%;border-radius:4px 4px 0 0;transition:all .7s var(--expo);cursor:pointer}
+.b-bar:hover{filter:brightness(1.3)}
+.b-lbl{font-size:10px;color:var(--faint)}
+.leads-panel{background:var(--glass);border:1px solid var(--border);border-radius:var(--r16);overflow:hidden}
+.leads-head{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.leads-title{font-size:13px;font-weight:700;color:rgba(255,255,255,.7)}
+.leads-actions{display:flex;gap:8px}
+.btn-sm{background:var(--glass2);border:1px solid var(--border);color:rgba(255,255,255,.55);padding:5px 12px;border-radius:100px;font-family:var(--sans);font-size:11px;font-weight:600;cursor:pointer;transition:all .2s}
+.btn-sm:hover{color:var(--white);border-color:var(--border2)}
+.btn-sm.gold{background:var(--goldDim);border-color:var(--goldBorder);color:var(--gold)}
+table.leads-table{width:100%;border-collapse:collapse;font-size:12px}
+table.leads-table th{padding:10px 16px;text-align:left;font-size:10px;font-weight:700;color:var(--faint);letter-spacing:1px;text-transform:uppercase;border-bottom:1px solid var(--border)}
+table.leads-table td{padding:12px 16px;border-bottom:1px solid rgba(255,255,255,.03);color:rgba(255,255,255,.65);transition:background .2s}
+table.leads-table tr:hover td{background:var(--glass2);color:rgba(255,255,255,.9)}
+.badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:100px;font-size:10px;font-weight:700;letter-spacing:.3px}
+.badge.new{background:var(--goldDim);color:var(--gold);border:1px solid var(--goldBorder)}
+.badge.hot{background:rgba(239,68,68,.1);color:var(--red);border:1px solid rgba(239,68,68,.2)}
+.badge.won{background:var(--greenDim);color:var(--green);border:1px solid rgba(16,185,129,.2)}
+.badge.sent{background:rgba(6,182,212,.1);color:var(--cyan);border:1px solid rgba(6,182,212,.2)}
+
+/* ══ CONTACT ══ */
+.contact-layout{display:grid;grid-template-columns:1fr 1.4fr;gap:40px;align-items:start}
+@media(max-width:768px){.contact-layout{grid-template-columns:1fr;gap:32px}}
+.contact-h{font-family:var(--display);font-size:clamp(2rem,5vw,3rem);letter-spacing:1px;color:var(--white);margin-bottom:14px;line-height:1.05}
+.contact-sub{font-size:15px;color:var(--muted);line-height:1.75;margin-bottom:32px}
+.ci-list{display:flex;flex-direction:column;gap:10px;margin-bottom:32px}
+.ci-item{display:flex;align-items:center;gap:14px;padding:14px;background:var(--glass);border:1px solid var(--border);border-radius:var(--r12);transition:all .3s}
+.ci-item:hover{background:var(--glass2);border-color:var(--border2)}
+.ci-ico{width:38px;height:38px;border-radius:10px;background:var(--goldDim);border:1px solid var(--goldBorder);display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0}
+.ci-label{font-size:11px;color:var(--faint);display:block;letter-spacing:.3px;margin-bottom:2px}
+.ci-val{font-size:13px;color:var(--white);font-weight:600;display:block;letter-spacing:-.1px}
+.timeline-box{padding:20px;background:rgba(245,200,66,0.04);border:1px solid var(--goldBorder);border-radius:var(--r16)}
+.tl-label{font-size:11px;font-weight:700;color:var(--gold);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:16px;display:block}
+.tl-step{display:flex;gap:12px;margin-bottom:14px;align-items:flex-start}
+.tl-step:last-child{margin-bottom:0}
+.tl-node{width:24px;height:24px;border-radius:50%;background:linear-gradient(135deg,var(--gold),#e8a020);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;color:#000;flex-shrink:0}
+.tl-text{font-size:13px;color:rgba(255,255,255,.65);line-height:1.6;padding-top:3px}
+.form-card{background:var(--glass);border:1px solid var(--border);border-radius:var(--r20);padding:clamp(20px,4vw,36px)}
+.fc-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:500px){.fc-row{grid-template-columns:1fr}}
+.fc-field{margin-bottom:16px}
+.fc-field label{font-size:11px;font-weight:700;color:var(--faint);letter-spacing:1px;text-transform:uppercase;display:block;margin-bottom:8px}
+.fc-field input,.fc-field textarea,.fc-field select{width:100%;background:rgba(0,0,0,.25);border:1px solid var(--border2);border-radius:var(--r12);padding:12px 16px;color:var(--white);font-family:var(--sans);font-size:14px;outline:none;transition:border .25s;box-sizing:border-box}
+.fc-field textarea{resize:vertical;min-height:100px}
+.fc-field select option{background:var(--bg3);color:var(--white)}
+.fc-field input:focus,.fc-field textarea:focus,.fc-field select:focus{border-color:rgba(245,200,66,.4);background:rgba(0,0,0,.35)}
+.fc-field input.invalid,.fc-field textarea.invalid{border-color:rgba(239,68,68,.5)}
+.submit-btn{width:100%;padding:14px;background:var(--gold);color:#000;border:none;border-radius:100px;font-family:var(--sans);font-size:14px;font-weight:800;cursor:pointer;transition:all .3s var(--expo);letter-spacing:.3px;margin-top:8px}
+.submit-btn:hover{background:#e8a020;transform:translateY(-2px);box-shadow:0 12px 32px rgba(245,200,66,0.3)}
+.submit-btn:disabled{opacity:.6;transform:none!important;box-shadow:none!important}
+
+/* ══ SERVICES PAGE ══ */
+.services-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media(max-width:900px){.services-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.services-grid{grid-template-columns:1fr}}
+
+/* ══ CTA SECTION ══ */
+.cta-section{background:var(--bg2);border-top:1px solid var(--border);padding:clamp(60px,10vw,120px) clamp(20px,5vw,60px);text-align:center;position:relative;overflow:hidden}
+.cta-section::before{content:'';position:absolute;top:50%;left:50%;width:600px;height:600px;background:radial-gradient(circle,rgba(245,200,66,0.06),transparent 70%);transform:translate(-50%,-50%);pointer-events:none}
+.cta-h{font-family:var(--display);font-size:clamp(2.5rem,7vw,5rem);letter-spacing:1px;color:var(--white);margin-bottom:16px;line-height:1}
+.cta-sub{font-size:clamp(14px,2vw,17px);color:var(--muted);margin-bottom:36px;line-height:1.7;max-width:480px;margin-left:auto;margin-right:auto}
+.cta-actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+
+/* ══ FOOTER ══ */
+footer{background:var(--bg);border-top:1px solid var(--border);padding:clamp(36px,7vw,72px) clamp(20px,5vw,60px) clamp(20px,4vw,40px)}
+.footer-inner{max-width:1100px;margin:0 auto}
+.footer-top{display:flex;gap:48px;flex-wrap:wrap;justify-content:space-between;margin-bottom:40px}
+.footer-brand p{font-size:13px;color:var(--faint);line-height:1.7;max-width:240px;margin-top:10px}
+.footer-col h4{font-size:12px;font-weight:700;color:var(--white);letter-spacing:1px;text-transform:uppercase;margin-bottom:16px}
+.footer-col a{display:block;font-size:13px;color:var(--muted);cursor:pointer;transition:color .2s;margin-bottom:10px;text-decoration:none}
+.footer-col a:hover{color:var(--gold)}
+.footer-bottom{border-top:1px solid var(--border);padding-top:24px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.footer-copy{font-size:12px;color:var(--faint)}
+.footer-legal{display:flex;gap:20px}
+.footer-legal a{font-size:12px;color:var(--faint);cursor:pointer;transition:color .2s;text-decoration:none}
+.footer-legal a:hover{color:var(--white)}
+
+/* ══ TOAST ══ */
+#toast{position:fixed;bottom:20px;right:20px;background:rgba(15,15,25,.97);border:1px solid var(--border2);border-radius:var(--r12);padding:14px 20px;font-size:13px;color:var(--white);z-index:9999;transform:translateY(70px);opacity:0;transition:all .4s var(--expo);backdrop-filter:blur(24px);display:flex;align-items:center;gap:10px;max-width:calc(100vw - 40px)}
+#toast.show{transform:translateY(0);opacity:1}
+#toast.error{border-color:rgba(239,68,68,.3)}
+.toast-dot{width:6px;height:6px;border-radius:50%;background:var(--gold);flex-shrink:0}
+#toast.error .toast-dot{background:var(--red)}
+
+/* ══ RESPONSIVE ══ */
+@media(max-width:768px){
+  .nav-links{display:none!important}
+  .hamburger{display:flex!important;align-items:center;justify-content:center}
+  .hero-dash{transform:perspective(800px) rotateX(6deg);margin:0 -10px}
+  .hd-body{grid-template-columns:1fr 1fr}
+  .hd-wide{grid-column:span 2}
+  .kpi-grid{grid-template-columns:repeat(2,1fr)!important}
+  .flow-wrap::before{display:none}
+  nav{padding:0 16px}
+  .demo-hud-top{flex-direction:column;align-items:flex-start;gap:12px}
+  .hud-metrics{display:none}
+}
+@media(max-width:480px){
+  .hd-body{grid-template-columns:1fr}
+  .hd-wide{grid-column:span 1}
+  .hero-h1{letter-spacing:0}
+  .stats-bar{gap:20px}
+  .stat-n{font-size:1.6rem}
+  footer{padding:32px 16px 24px}
+  .corner-deco{display:none}
+  .n8n-scene{height:380px}
+}
+
+/* ══ ARABIC / RTL ══ */
+[dir=rtl] .nav-links{flex-direction:row-reverse}
+[dir=rtl] .nav-logo{flex-direction:row-reverse}
+[dir=rtl] .flow-wrap::before{left:auto;right:27px}
+[dir=rtl] .flow-item{flex-direction:row-reverse;text-align:right}
+[dir=rtl] .ci-item{flex-direction:row}
+[dir=rtl] .tc-author{flex-direction:row}
+[dir=rtl] .cin-msg.user{flex-direction:row}
+[dir=rtl] .cin-msg{flex-direction:row-reverse}
+[dir=rtl] .cin-msg.user .cin-bubble{border-radius:14px;border-top-left-radius:4px;border-top-right-radius:14px}
+[dir=rtl] .cin-msg .cin-bubble{border-top-left-radius:14px;border-top-right-radius:4px}
+[dir=rtl] .btn-primary .arrow{transform:rotate(180deg)}
+[dir=rtl] .btn-primary:hover .arrow{transform:rotate(180deg) translateX(4px)}
+[dir=rtl] *{font-family:var(--arabic),system-ui,sans-serif}
+[dir=rtl] .hero-h1,[dir=rtl] .section-h,[dir=rtl] .logo-text,[dir=rtl] .dash-title,[dir=rtl] .contact-h,[dir=rtl] .cta-h,[dir=rtl] .login-h,[dir=rtl] .pc-price,[dir=rtl] .demo-info-title{font-family:var(--arabic),system-ui,sans-serif;letter-spacing:0}
+[dir=rtl] .eyebrow,[dir=rtl] .badge-txt,[dir=rtl] .pc-tier,[dir=rtl] .kpi-label,[dir=rtl] .fc-field label,.field label,[dir=rtl] .hd-label,[dir=rtl] .stat-l{letter-spacing:0}
+[dir=rtl] .footer-legal{flex-direction:row-reverse}
+[dir=rtl] .footer-top{flex-direction:row-reverse}
+
+/* ══ SPECIAL EFFECTS ══ */
+.shimmer{background:linear-gradient(90deg,transparent,rgba(255,255,255,.06),transparent);background-size:200% 100%;animation:shimmer 2.5s linear infinite}
+@keyframes shimmer{0%{background-position:200%}100%{background-position:-200%}}
+[dir="rtl"] .nav-right {
+  flex-direction: row-reverse;
+}
+
+[dir="rtl"] .nav-links {
+  flex-direction: row-reverse;
+}
+
+[dir="rtl"] .mobile-menu a {
+  text-align: right;
+}
+
+@media (max-width: 768px) {
+  [dir="rtl"] .nav-right {
+    gap: 6px;
+  }
+  
+  [dir="rtl"] .btn-nav-cta {
+    font-size: 11px;
+    padding: 7px 12px;
+  }
+  
+  [dir="rtl"] .lang-toggle {
+    font-size: 11px;
+    padding: 7px 10px;
+  }
+  
+  [dir="rtl"] .logo-text {
+    font-size: 14px;
+    letter-spacing: 0px;
+  }
+}
+</style>
+   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+
+<body>
+
+  <div id="scroll-prog"></div>
+<!-- LOADER -->
+<div id="loader">
+  <div class="loader-logo-wrap">
+    <div class="loader-ring"></div>
+    <div class="loader-ring"></div>
+    <div class="loader-n">N</div>
+  </div>
+  <div class="loader-bar-wrap">
+    <div class="loader-bar" id="loaderBar"></div>
+  </div>
+  <div class="loader-text" id="loaderTxt">INITIALIZING</div>
+</div>
+<!-- BG CANVAS -->
+<canvas id="bg-canvas"></canvas>
+<div class="noise-layer" aria-hidden="true"></div>
+<div class="orb orb-1" aria-hidden="true"></div>
+<div class="orb orb-2" aria-hidden="true"></div>
+<div class="orb orb-3" aria-hidden="true"></div>
+
+<!-- NAV -->
+<nav id="mainNav" role="navigation" aria-label="Main navigation">
+  <button class="nav-logo" onclick="nav('home')" aria-label="Naser Agent Home">
+    <div class="logo-icon" aria-hidden="true">N</div>
+    <span class="logo-text" data-en="NASER AGENT" data-ar="ناصر إيجنت">NASER AGENT</span>
+  </button>
+  <div class="nav-links" role="menubar">
+    <a id="nl-home" class="active" onclick="nav('home')" data-en="Home" data-ar="الرئيسية">Home</a>
+    <a id="nl-services" onclick="nav('services')" data-en="Services" data-ar="الخدمات">Services</a>
+    <a id="nl-pricing" onclick="nav('pricing')" data-en="Pricing" data-ar="الأسعار">Pricing</a>
+    <a id="nl-demo" onclick="nav('demo')" data-en="AI Demo" data-ar="التجربة">AI Demo</a>
+    <a id="nl-admin" onclick="nav('admin')" data-en="Dashboard" data-ar="لوحة التحكم">Dashboard</a>
+    <a id="nl-contact" onclick="nav('contact')" data-en="Contact" data-ar="اتصل">Contact</a>
+  </div>
+  <div class="nav-right">
+    <button class="btn-nav-ghost" onclick="nav('demo')" data-en="See it live" data-ar="شاهد مباشرة">See it live</button>
+    <button class="lang-toggle" id="langBtn" onclick="toggleLang()" aria-label="Switch language">العربية</button>
+    <button class="btn-nav-cta" onclick="nav('contact')" data-en="Get started →" data-ar="ابدأ الآن ←">Get started →</button>
+    <button class="hamburger" id="hamburgerBtn" onclick="toggleMobile()" aria-label="Menu" aria-expanded="false">
+      <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+        <line x1="1" y1="4.5" x2="17" y2="4.5"/><line x1="1" y1="9" x2="17" y2="9"/><line x1="1" y1="13.5" x2="17" y2="13.5"/>
+      </svg>
+    </button>
+  </div>
+</nav>
+
+<div class="mobile-menu" id="mobileMenu" role="menu">
+  <a onclick="nav('home');closeMobile()" data-en="Home" data-ar="الرئيسية">Home</a>
+  <a onclick="nav('services');closeMobile()" data-en="Services" data-ar="الخدمات">Services</a>
+  <a onclick="nav('pricing');closeMobile()" data-en="Pricing" data-ar="الأسعار">Pricing</a>
+  <a onclick="nav('demo');closeMobile()" data-en="AI Demo" data-ar="التجربة">AI Demo</a>
+  <a onclick="nav('admin');closeMobile()" data-en="Dashboard" data-ar="لوحة التحكم">Dashboard</a>
+  <a onclick="nav('contact');closeMobile()" data-en="Contact" data-ar="اتصل">Contact</a>
+  <a onclick="toggleLang()" id="mobileLangBtn" style="color:var(--gold);border:1px solid var(--goldBorder);border-radius:100px;margin-top:8px">العربية</a>
+</div>
+
+<!-- ═══════════════ HOME PAGE ═══════════════ -->
+<main class="page active" id="page-home" role="main">
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-grid-bg" aria-hidden="true"></div>
+    <div class="hero-content">
+      <div class="hero-badge reveal">
+        <div class="badge-pulse"><div class="badge-dot"></div></div>
+        <span class="badge-txt" data-en="Now live — Next-gen AI automation" data-ar="متاح الآن — أتمتة ذكاء اصطناعي متطورة">Now live — Next-gen AI automation</span>
+      </div>
+      <h1 class="hero-h1">
+        <span class="h1-line-1 reveal delay-1" data-en="AUTOMATE" data-ar="أتمت">AUTOMATE</span>
+        <span class="h1-line-2 reveal delay-2" data-en="EVERYTHING." data-ar="كل شيء." data-text="EVERYTHING.">EVERYTHING.</span>
+      </h1>
+      <p class="hero-sub reveal delay-3" data-en="WhatsApp agents, voice AI, CRM automation — deployed in 72 hours. Your business running at full capacity, 24/7." data-ar="وكلاء واتساب وذكاء صوتي وأتمتة CRM — يُنشَر خلال 72 ساعة. عملك يعمل بطاقة كاملة على مدار الساعة.">WhatsApp agents, voice AI, CRM automation — deployed in 72 hours. Your business running at full capacity, 24/7.</p>
+      <div class="hero-actions reveal delay-4">
+        <button class="btn-primary" onclick="nav('contact')">
+          <span data-en="Get started" data-ar="ابدأ الآن">Get started</span>
+          <span class="arrow">→</span>
+        </button>
+        <button class="btn-ghost" onclick="nav('demo')" data-en="Watch demo" data-ar="شاهد العرض">Watch demo</button>
+      </div>
+      <div class="stats-bar reveal delay-5" role="list">
+        <div class="stat" role="listitem"><span class="stat-n" id="c1">0+</span><span class="stat-l" data-en="Automations deployed" data-ar="أتمتة مُنشَرة">Automations deployed</span></div>
+        <div class="stat" role="listitem"><span class="stat-n" id="c2">0%</span><span class="stat-l" data-en="Client satisfaction" data-ar="رضا العملاء">Client satisfaction</span></div>
+        <div class="stat" role="listitem"><span class="stat-n">24/7</span><span class="stat-l" data-en="System uptime" data-ar="تشغيل مستمر">System uptime</span></div>
+        <div class="stat" role="listitem"><span class="stat-n" id="c3">0+</span><span class="stat-l" data-en="Enterprise clients" data-ar="عميل مؤسسي">Enterprise clients</span></div>
+      </div>
+      <div class="hero-dash reveal delay-6" role="img" aria-label="Live dashboard preview">
+        <div class="hd-wrap">
+          <div class="hd-bar">
+            <div class="hd-dot" style="background:#ff5f57"></div>
+            <div class="hd-dot" style="background:#febc2e"></div>
+            <div class="hd-dot" style="background:#28c840"></div>
+            <span class="hd-title">naser-agent · live dashboard · real-time</span>
+          </div>
+          <div class="hd-body">
+            <div class="hd-card shimmer">
+              <div class="hd-label" data-en="Revenue Today" data-ar="إيرادات اليوم">Revenue Today</div>
+              <div class="hd-value">$14,280</div>
+              <div class="hd-delta">↑ 23.4% vs yesterday</div>
+              <canvas class="hd-spark" id="sp1"></canvas>
+            </div>
+            <div class="hd-card">
+              <div class="hd-label" data-en="AI Messages" data-ar="رسائل الذكاء الاصطناعي">AI Messages</div>
+              <div class="hd-value" id="liveMsgs">3,847</div>
+              <div class="hd-delta">↑ Live</div>
+              <canvas class="hd-spark" id="sp2"></canvas>
+            </div>
+            <div class="hd-card">
+              <div class="hd-label" data-en="Conv. Rate" data-ar="معدل التحويل">Conv. Rate</div>
+              <div class="hd-value">34.2%</div>
+              <div class="hd-delta">↑ 5.1%</div>
+              <canvas class="hd-spark" id="sp3"></canvas>
+            </div>
+            <div class="hd-wide">
+              <div class="hd-label" data-en="Pipeline — Last 7 days" data-ar="المسار — آخر 7 أيام">Pipeline — Last 7 days</div>
+              <div class="hd-bars" id="hdBarsMain"></div>
+            </div>
+            <div class="hd-card">
+              <div class="hd-label" data-en="Leads Captured" data-ar="عملاء محتملون">Leads Captured</div>
+              <div class="hd-value">247</div>
+              <div class="hd-delta warn">↗ 12 new</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section class="section">
+    <div class="inner">
+      <div style="max-width:600px">
+        <span class="eyebrow reveal" data-en="How it works" data-ar="كيف يعمل">How it works</span>
+        <h2 class="section-h reveal delay-1" data-en="From contact to close. Fully automated." data-ar="من الاتصال إلى الإغلاق. أتمتة كاملة.">From contact to close.<br>Fully automated.</h2>
+        <p class="section-sub reveal delay-2" data-en="Every customer touchpoint intercepted, processed, and converted — without a single human in the loop." data-ar="كل نقطة تواصل مع العملاء يتم اعتراضها ومعالجتها وتحويلها — بدون أي تدخل بشري.">Every customer touchpoint intercepted, processed, and converted — without a single human in the loop.</p>
+      </div>
+      <div class="flow-wrap">
+        <div class="flow-item reveal"><div class="flow-num">01</div><div class="flow-content"><h3 data-en="Inbound — Contact arrives" data-ar="الوارد — وصول الاتصال">Inbound — Contact arrives</h3><p data-en="Customer reaches out via WhatsApp, web, voice, or Telegram. The AI intercepts instantly — no queue, no wait, no human required." data-ar="يتواصل العميل عبر واتساب أو الويب أو الصوت أو تيليجرام. يعترض الذكاء الاصطناعي فوراً — بلا قائمة انتظار ولا تأخير.">Customer reaches out via WhatsApp, web, voice, or Telegram. The AI intercepts instantly — no queue, no wait, no human required.</p></div></div>
+        <div class="flow-item reveal delay-1"><div class="flow-num">02</div><div class="flow-content"><h3 data-en="Analyze — Intent mapped in milliseconds" data-ar="التحليل — تحديد النية في ميلي ثانية">Analyze — Intent mapped in milliseconds</h3><p data-en="Neural intent analysis maps the customer's need, urgency, and sentiment. The perfect response strategy forms before the customer finishes typing." data-ar="يحدد التحليل العصبي حاجة العميل وإلحاحيته وتوجهاته. تتشكل استراتيجية الرد المثلى قبل أن ينهي العميل كتابته.">Neural intent analysis maps the customer's need, urgency, and sentiment. The perfect response strategy forms before the customer finishes typing.</p></div></div>
+        <div class="flow-item reveal delay-2"><div class="flow-num">03</div><div class="flow-content"><h3 data-en="Respond — Instant, human-grade reply" data-ar="الرد — استجابة فورية بمستوى بشري">Respond — Instant, human-grade reply</h3><p data-en="A personalized, context-aware response fires instantly. Human-grade quality at machine speed, around the clock, in any language." data-ar="يُطلق رد شخصي يدرك السياق فوراً. جودة بمستوى بشري بسرعة الآلة على مدار الساعة بأي لغة.">A personalized, context-aware response fires instantly. Human-grade quality at machine speed, around the clock, in any language.</p></div></div>
+        <div class="flow-item reveal delay-3"><div class="flow-num">04</div><div class="flow-content"><h3 data-en="Capture — CRM updated automatically" data-ar="التسجيل — تحديث CRM تلقائياً">Capture — CRM updated automatically</h3><p data-en="Lead data, conversation history, intent signals, and qualification scores auto-sync to your CRM in real time. Zero data entry." data-ar="تتزامن بيانات العملاء المحتملين وتاريخ المحادثات وإشارات النية تلقائياً مع نظام CRM في الوقت الفعلي. صفر إدخال يدوي.">Lead data, conversation history, intent signals, and qualification scores auto-sync to your CRM in real time. Zero data entry.</p></div></div>
+        <div class="flow-item reveal delay-4"><div class="flow-num">05</div><div class="flow-content"><h3 data-en="Convert — Deal closed, pipeline updated" data-ar="التحويل — إغلاق الصفقة وتحديث المسار">Convert — Deal closed, pipeline updated</h3><p data-en="The AI closes the sale, books the meeting, or triggers the right handoff — updating the pipeline and launching follow-up sequences automatically." data-ar="يُغلق الذكاء الاصطناعي البيع أو يحجز الاجتماع أو يُطلق التحويل الصحيح — مع تحديث المسار وإطلاق متابعات تلقائية.">The AI closes the sale, books the meeting, or triggers the right handoff — updating the pipeline and launching follow-up sequences automatically.</p></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PLATFORM FEATURES -->
+  <section class="section" style="background:var(--bg2);border-top:1px solid var(--border);border-bottom:1px solid var(--border)">
+    <div class="inner">
+      <span class="eyebrow reveal" data-en="Platform" data-ar="المنصة">Platform</span>
+      <h2 class="section-h reveal delay-1" data-en="Everything you need. Nothing you don't." data-ar="كل ما تحتاجه. لا شيء زائد.">Everything you need.<br>Nothing you don't.</h2>
+      <div class="bento" style="margin-top:40px">
+        <div class="g-card wide reveal"><div class="card-tag" data-en="Core" data-ar="أساسي">Core</div><div class="card-icon gold">🤖</div><div class="card-title" data-en="WhatsApp AI Agents" data-ar="وكلاء واتساب الذكيون">WhatsApp AI Agents</div><p class="card-desc" data-en="Autonomous conversational agents that handle sales, support, and bookings around the clock. Multi-language, instant responses, zero human oversight." data-ar="وكلاء محادثة مستقلون يتعاملون مع المبيعات والدعم والحجوزات على مدار الساعة. متعدد اللغات، استجابات فورية، بدون إشراف بشري.">Autonomous conversational agents that handle sales, support, and bookings around the clock. Multi-language, instant responses, zero human oversight.</p><div class="card-metric">3× <span style="font-size:clamp(1rem,2vw,1.2rem);color:var(--muted);font-family:var(--sans)" data-en="more conversions" data-ar="تحويلات أكثر">more conversions</span></div></div>
+        <div class="g-card reveal delay-1"><div class="card-icon cyan">🎙️</div><div class="card-title" data-en="Voice AI Agents" data-ar="وكلاء الذكاء الصوتي">Voice AI Agents</div><p class="card-desc" data-en="Human-grade voice agents handle 800+ calls per day. Qualify, book, close — with zero staffing costs." data-ar="وكلاء صوتيون بمستوى بشري يتعاملون مع أكثر من 800 مكالمة يومياً.">Human-grade voice agents handle 800+ calls per day. Qualify, book, close — with zero staffing costs.</p><div class="card-metric" style="font-size:clamp(1.5rem,4vw,2rem)">72% <span style="font-size:13px;color:var(--muted);font-family:var(--sans)" data-en="cost drop" data-ar="انخفاض التكاليف">cost drop</span></div></div>
+        <div class="g-card reveal delay-2"><div class="card-icon gold">📊</div><div class="card-title" data-en="CRM Intelligence" data-ar="ذكاء إدارة العملاء">CRM Intelligence</div><p class="card-desc" data-en="Auto-capture, score, route every lead. No data entry. Full pipeline visibility with AI-powered insights." data-ar="التقاط وتقييم وتوجيه كل عميل محتمل تلقائياً. لا إدخال يدوي.">Auto-capture, score, route every lead. No data entry. Full pipeline visibility with AI-powered insights.</p><div class="card-metric" style="font-size:clamp(1.5rem,4vw,2rem)">1.2K <span style="font-size:13px;color:var(--muted);font-family:var(--sans)" data-en="hrs saved/mo" data-ar="ساعة موفّرة/شهر">hrs saved/mo</span></div></div>
+        <div class="g-card reveal delay-3"><div class="card-icon violet">📱</div><div class="card-title" data-en="Telegram AI Systems" data-ar="أنظمة تيليجرام الذكية">Telegram AI Systems</div><p class="card-desc" data-en="Enterprise Telegram automation — broadcasts, payments, lead qualification, group management with real AI reasoning." data-ar="أتمتة تيليجرام للمؤسسات — بث ومدفوعات وتأهيل عملاء وإدارة مجموعات.">Enterprise Telegram automation — broadcasts, payments, lead qualification, group management with real AI reasoning.</p></div>
+        <div class="g-card wide reveal delay-4"><div class="card-tag" data-en="New" data-ar="جديد">New</div><div class="card-icon gold">📈</div><div class="card-title" data-en="AI Sales Pipeline" data-ar="مسار المبيعات الذكي">AI Sales Pipeline</div><p class="card-desc" data-en="End-to-end AI that prospects, qualifies, pitches, handles objections, and closes — operating continuously, learning constantly, converting relentlessly." data-ar="ذكاء اصطناعي متكامل يبحث ويؤهل ويقدم العروض ويعالج الاعتراضات ويُغلق — يعمل باستمرار ويتعلم دوماً.">End-to-end AI that prospects, qualifies, pitches, handles objections, and closes — operating continuously, learning constantly, converting relentlessly.</p><div class="card-metric">$2.4M <span style="font-size:clamp(1rem,2vw,1.2rem);color:var(--muted);font-family:var(--sans)" data-en="generated for clients" data-ar="أُنتج للعملاء">generated for clients</span></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ N8N WORKFLOW SECTION (replaces ROI Calculator) ══ -->
+  <section class="workflow-section">
+    <div class="workflow-inner">
+      <div class="workflow-header">
+        <span class="eyebrow reveal" data-en="Automation Engine" data-ar="محرك الأتمتة">Automation Engine</span>
+        <h2 class="section-h reveal delay-1" style="text-align:center" data-en="Your entire business. One living workflow." data-ar="عملك بالكامل. سير عمل واحد حي.">Your entire business.<br>One living workflow.</h2>
+        <p class="section-sub reveal delay-2" style="text-align:center;margin:0 auto 0" data-en="Every trigger, agent, and action connected in real time. Watch data flow from lead capture to closed deal — fully automated." data-ar="كل محفز ووكيل وإجراء متصل في الوقت الفعلي. شاهد البيانات تتدفق من التقاط العميل إلى إغلاق الصفقة.">Every trigger, agent, and action connected in real time. Watch data flow from lead capture to closed deal — fully automated.</p>
+      </div>
+      <!-- 3D Workflow Canvas -->
+      <div class="n8n-scene reveal delay-3" id="n8nScene">
+        <div class="n8n-canvas-wrap" id="n8nCanvasWrap">
+          <div class="n8n-grid"></div>
+          <!-- SVG connections layer -->
+          <svg class="n8n-svg-layer" id="n8nSvg" xmlns="http://www.w3.org/2000/svg"></svg>
+          <!-- Nodes layer -->
+          <div class="n8n-nodes-layer" id="n8nNodes"></div>
+        </div>
+      </div>
+      <!-- Stats under workflow -->
+      <div class="n8n-stats reveal delay-4">
+        <div class="n8n-stat"><span class="n8n-stat-n" id="wf-exec">0</span><span class="n8n-stat-l" data-en="Executions today" data-ar="عمليات اليوم">Executions today</span></div>
+        <div class="n8n-stat"><span class="n8n-stat-n">2.1s</span><span class="n8n-stat-l" data-en="Avg. completion" data-ar="متوسط الإكمال">Avg. completion</span></div>
+        <div class="n8n-stat"><span class="n8n-stat-n">99.9%</span><span class="n8n-stat-l" data-en="Success rate" data-ar="معدل النجاح">Success rate</span></div>
+        <div class="n8n-stat"><span class="n8n-stat-n" id="wf-leads">0</span><span class="n8n-stat-l" data-en="Leads processed" data-ar="عملاء معالَجون">Leads processed</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TESTIMONIALS -->
+  <section class="section" style="background:var(--bg2);border-top:1px solid var(--border);border-bottom:1px solid var(--border)">
+    <div class="inner">
+      <span class="eyebrow reveal" data-en="Social proof" data-ar="آراء العملاء">Social proof</span>
+      <h2 class="section-h reveal delay-1" style="margin-bottom:40px" data-en="Trusted by operators who demand results." data-ar="يثق به المشغلون الذين يطلبون نتائج.">Trusted by operators<br>who demand results.</h2>
+      <div class="testi-grid">
+        <div class="tc reveal"><div class="tc-stars">★★★★★</div><p class="tc-text" data-en='"Our WhatsApp channel went from manual chaos to fully autonomous in 4 days. Revenue is up 340% in 3 months. This is the real deal."' data-ar='"تحوّل قناة الواتساب لدينا من الفوضى اليدوية إلى العمل المستقل الكامل في 4 أيام. ارتفعت الإيرادات 340% في 3 أشهر."'>"Our WhatsApp channel went from manual chaos to fully autonomous in 4 days. Revenue is up 340% in 3 months. This is the real deal."</p><div class="tc-author"><div class="tc-av" style="background:linear-gradient(135deg,var(--violet),#a855f7)">AK</div><div><span class="tc-name">Ahmad K.</span><span class="tc-role" data-en="CEO, TechVentures MENA" data-ar="الرئيس التنفيذي، تك فنتشرز الشرق الأوسط">CEO, TechVentures MENA</span></div></div></div>
+        <div class="tc reveal delay-1"><div class="tc-stars">★★★★★</div><p class="tc-text" data-en='"800 calls per day, zero humans. Support costs dropped 72% while satisfaction hit an all-time high. I didn't think this was possible."' data-ar='"800 مكالمة يومياً بصفر بشر. انخفضت تكاليف الدعم 72% بينما وصل الرضا لأعلى مستوياته."'>"800 calls per day, zero humans. Support costs dropped 72% while satisfaction hit an all-time high. I didn't think this was possible."</p><div class="tc-author"><div class="tc-av" style="background:linear-gradient(135deg,var(--cyan),#0ea5e9)">SR</div><div><span class="tc-name">Sara R.</span><span class="tc-role" data-en="COO, Global Retail Group" data-ar="مديرة العمليات، مجموعة التجزئة العالمية">COO, Global Retail Group</span></div></div></div>
+        <div class="tc reveal delay-2"><div class="tc-stars">★★★★★</div><p class="tc-text" data-en='"1,200 hours saved every single month. Every lead followed up instantly, qualified automatically, routed perfectly. Unreal ROI."' data-ar='"1,200 ساعة موفّرة كل شهر. كل عميل محتمل متابَع فورياً ومؤهَّل تلقائياً. عائد استثمار لا يُصدق."'>"1,200 hours saved every single month. Every lead followed up instantly, qualified automatically, routed perfectly. Unreal ROI."</p><div class="tc-author"><div class="tc-av" style="background:linear-gradient(135deg,#f59e0b,var(--red))">MH</div><div><span class="tc-name">Mohammed H.</span><span class="tc-role" data-en="Director, Enterprise Solutions" data-ar="مدير، الحلول المؤسسية">Director, Enterprise Solutions</span></div></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <div class="cta-section">
+    <h2 class="cta-h reveal" data-en="READY TO AUTOMATE YOUR ENTIRE BUSINESS?" data-ar="هل أنت مستعد لأتمتة عملك بالكامل؟">READY TO AUTOMATE<br>YOUR ENTIRE BUSINESS?</h2>
+    <p class="cta-sub reveal delay-1" data-en="Join 50+ enterprises already running on Naser Agent. Deploy in 72 hours, see results in week one." data-ar="انضم إلى أكثر من 50 مؤسسة تعمل بالفعل على ناصر إيجنت. انشر خلال 72 ساعة وشاهد النتائج في الأسبوع الأول.">Join 50+ enterprises already running on Naser Agent. Deploy in 72 hours, see results in week one.</p>
+    <div class="cta-actions reveal delay-2">
+      <button class="btn-primary" onclick="nav('contact')"><span data-en="Get started" data-ar="ابدأ الآن">Get started</span> <span class="arrow">→</span></button>
+      <button class="btn-ghost" onclick="nav('pricing')" data-en="See pricing" data-ar="الأسعار">See pricing</button>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-top">
+        <div class="footer-brand">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+            <div class="logo-icon" style="width:30px;height:30px;font-size:15px;border-radius:8px">N</div>
+            <span class="logo-text" style="font-size:15px" data-en="NASER AGENT" data-ar="ناصر إيجنت">NASER AGENT</span>
+          </div>
+          <p data-en="Next-generation AI automation platform for ambitious businesses." data-ar="منصة الأتمتة بالذكاء الاصطناعي للشركات الطموحة.">Next-generation AI automation platform for ambitious businesses.</p>
+        </div>
+        <div style="display:flex;gap:48px;flex-wrap:wrap">
+          <div class="footer-col"><h4 data-en="Product" data-ar="المنتج">Product</h4><a onclick="nav('services')" data-en="Services" data-ar="الخدمات">Services</a><a onclick="nav('pricing')" data-en="Pricing" data-ar="الأسعار">Pricing</a><a onclick="nav('demo')" data-en="AI Demo" data-ar="التجربة">AI Demo</a></div>
+          <div class="footer-col"><h4 data-en="Company" data-ar="الشركة">Company</h4><a onclick="nav('contact')" data-en="Contact" data-ar="اتصل">Contact</a><a onclick="nav('admin')" data-en="Dashboard" data-ar="لوحة التحكم">Dashboard</a></div>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span class="footer-copy" data-en="© 2025 NASER AGENT. All rights reserved." data-ar="© 2025 ناصر إيجنت. جميع الحقوق محفوظة.">© 2025 NASER AGENT. All rights reserved.</span>
+        <div class="footer-legal"><a data-en="Privacy" data-ar="الخصوصية">Privacy</a><a data-en="Terms" data-ar="الشروط">Terms</a><a data-en="Security" data-ar="الأمان">Security</a></div>
+      </div>
+    </div>
+  </footer>
+</main>
+
+<!-- ═══════════════ SERVICES PAGE ═══════════════ -->
+<div class="page" id="page-services">
+  <div class="section">
+    <div class="inner">
+      <span class="eyebrow reveal" data-en="All services" data-ar="جميع الخدمات">All services</span>
+      <h2 class="section-h reveal delay-1" data-en="Built for scale. Designed to convert." data-ar="مبني للتوسع. مصمم للتحويل.">Built for scale.<br>Designed to convert.</h2>
+      <p class="section-sub reveal delay-2" data-en="Six AI automation systems that transform every customer touchpoint into a revenue opportunity." data-ar="ستة أنظمة أتمتة ذكاء اصطناعي تحوّل كل نقطة تواصل مع العملاء إلى فرصة إيراد.">Six AI automation systems that transform every customer touchpoint into a revenue opportunity.</p>
+      <div class="services-grid">
+        <div class="g-card reveal"><div class="card-tag" data-en="Most popular" data-ar="الأكثر شعبية">Most popular</div><div class="card-icon gold">🤖</div><div class="card-title" data-en="WhatsApp AI Agents" data-ar="وكلاء واتساب الذكيون">WhatsApp AI Agents</div><p class="card-desc" data-en="Intelligent agents that handle sales, support, bookings 24/7. Multi-language. Zero latency. Instant qualification and routing." data-ar="وكلاء ذكيون يتعاملون مع المبيعات والدعم والحجوزات 24/7.">Intelligent agents that handle sales, support, bookings 24/7. Multi-language. Zero latency. Instant qualification and routing.</p></div>
+        <div class="g-card reveal delay-1"><div class="card-icon cyan">🎙️</div><div class="card-title" data-en="Voice AI Agents" data-ar="وكلاء الذكاء الصوتي">Voice AI Agents</div><p class="card-desc" data-en="Human-grade voice AI for inbound calls. Qualify leads, book appointments, handle objections — all without a human agent." data-ar="ذكاء صوتي بمستوى بشري للمكالمات الواردة.">Human-grade voice AI for inbound calls. Qualify leads, book appointments, handle objections — all without a human agent.</p></div>
+        <div class="g-card reveal delay-2"><div class="card-icon gold">📊</div><div class="card-title" data-en="CRM Automation" data-ar="أتمتة إدارة العملاء">CRM Automation</div><p class="card-desc" data-en="Auto-capture, score, and route every lead. Full pipeline visibility, zero data entry, intelligent follow-up sequences." data-ar="التقاط وتقييم وتوجيه كل عميل محتمل تلقائياً.">Auto-capture, score, and route every lead. Full pipeline visibility, zero data entry, intelligent follow-up sequences.</p></div>
+        <div class="g-card reveal delay-3"><div class="card-icon violet">📱</div><div class="card-title" data-en="Telegram AI Systems" data-ar="أنظمة تيليجرام الذكية">Telegram AI Systems</div><p class="card-desc" data-en="Enterprise Telegram bots with real AI reasoning. Broadcasts, payment processing, lead qualification, group management." data-ar="روبوتات تيليجرام المؤسسية بتفكير ذكاء اصطناعي حقيقي.">Enterprise Telegram bots with real AI reasoning. Broadcasts, payment processing, lead qualification, group management.</p></div>
+        <div class="g-card reveal delay-4"><div class="card-icon gold">📈</div><div class="card-title" data-en="AI Sales Systems" data-ar="أنظمة المبيعات الذكية">AI Sales Systems</div><p class="card-desc" data-en="Full-funnel AI that prospects, qualifies, pitches, handles objections, and closes — operating around the clock." data-ar="ذكاء اصطناعي متكامل يبحث ويؤهل ويقدم العروض ويعالج الاعتراضات ويُغلق.">Full-funnel AI that prospects, qualifies, pitches, handles objections, and closes — operating around the clock.</p></div>
+        <div class="g-card reveal delay-5"><div class="card-icon cyan">⚙️</div><div class="card-title" data-en="Full Automation Suite" data-ar="مجموعة الأتمتة الكاملة">Full Automation Suite</div><p class="card-desc" data-en="Complete business process automation across all departments. Eliminate manual tasks. Scale operations instantly." data-ar="أتمتة عمليات الأعمال الكاملة عبر جميع الأقسام.">Complete business process automation across all departments. Eliminate manual tasks. Scale operations instantly.</p></div>
+      </div>
+      <div class="g-card reveal" style="margin-top:12px;border-radius:var(--r16)">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:20px">
+          <div><h3 style="font-size:18px;font-weight:700;color:var(--white);margin-bottom:6px" data-en="Integrates with 200+ tools" data-ar="يتكامل مع أكثر من 200 أداة">Integrates with 200+ tools</h3><p style="font-size:13px;color:var(--muted)" data-en="WhatsApp · Telegram · Salesforce · HubSpot · Slack · Zapier · Make · Shopify · Stripe · OpenAI · +190 more" data-ar="واتساب · تيليجرام · سيلزفورس · هاب سبوت · سلاك · زابيير · ميك · شوبيفاي · سترايب · أوبن إيه آي · +190 أخرى">WhatsApp · Telegram · Salesforce · HubSpot · Slack · Zapier · Make · Shopify · Stripe · OpenAI · +190 more</p></div>
+          <button class="btn-primary" onclick="nav('contact')"><span data-en="See all integrations" data-ar="جميع التكاملات">See all integrations</span> <span class="arrow">→</span></button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <footer><div class="footer-inner"><div class="footer-bottom"><span class="footer-copy" data-en="© 2025 NASER AGENT." data-ar="© 2025 ناصر إيجنت.">© 2025 NASER AGENT.</span><div class="footer-legal"><a onclick="nav('home')" data-en="Home" data-ar="الرئيسية">Home</a><a onclick="nav('pricing')" data-en="Pricing" data-ar="الأسعار">Pricing</a><a onclick="nav('contact')" data-en="Contact" data-ar="اتصل">Contact</a></div></div></div></footer>
+</div>
+
+<!-- ═══════════════ PRICING PAGE ═══════════════ -->
+<div class="page" id="page-pricing">
+  <div class="section">
+    <div class="inner" style="text-align:center">
+      <span class="eyebrow reveal" data-en="Pricing" data-ar="الأسعار">Pricing</span>
+      <h2 class="section-h reveal delay-1" data-en="Simple, transparent pricing." data-ar="أسعار بسيطة وشفافة.">Simple, transparent pricing.</h2>
+      <p class="section-sub reveal delay-2" style="margin:0 auto 48px" data-en="No hidden fees. No setup costs. Cancel anytime. Every plan includes full AI deployment and 24/7 monitoring." data-ar="لا رسوم خفية. لا تكاليف إعداد. إلغاء في أي وقت.">No hidden fees. No setup costs. Cancel anytime. Every plan includes full AI deployment and 24/7 monitoring.</p>
+      <div class="pricing-grid reveal delay-3">
+        <div class="pc"><span class="pc-tier" data-en="Starter" data-ar="المبتدئ">Starter</span><div class="pc-price" data-en="Contact" data-ar="تواصل معنا">Contact</div><p class="pc-desc" data-en="Perfect for SMBs launching their first AI automation system and testing results." data-ar="مثالي للشركات الصغيرة التي تطلق أول نظام أتمتة ذكاء اصطناعي.">Perfect for SMBs launching their first AI automation system and testing results.</p><hr class="pc-divider"><ul class="pc-features"><li><span class="pc-check">✓</span><span data-en="1 AI Agent (WhatsApp or Telegram)" data-ar="وكيل ذكاء اصطناعي واحد">1 AI Agent (WhatsApp or Telegram)</span></li><li><span class="pc-check">✓</span><span data-en="500 conversations / month" data-ar="500 محادثة / شهر">500 conversations / month</span></li><li><span class="pc-check">✓</span><span data-en="Basic CRM integration" data-ar="تكامل CRM أساسي">Basic CRM integration</span></li><li><span class="pc-check">✓</span><span data-en="Lead capture & routing" data-ar="التقاط العملاء وتوجيههم">Lead capture & routing</span></li><li><span class="pc-check">✓</span><span data-en="Monthly performance report" data-ar="تقرير الأداء الشهري">Monthly performance report</span></li><li><span class="pc-check">✓</span><span data-en="Email support" data-ar="دعم البريد الإلكتروني">Email support</span></li></ul><button class="pc-btn" onclick="nav('contact')" data-en="Request quote" data-ar="طلب عرض سعر">Request quote</button></div>
+        <div class="pc featured"><span class="pc-tier" data-en="Professional" data-ar="الاحترافي">Professional</span><div class="pc-price" data-en="Contact" data-ar="تواصل معنا">Contact</div><p class="pc-desc" data-en="Full AI stack for growing businesses ready to scale rapidly across all channels." data-ar="مجموعة ذكاء اصطناعي كاملة للشركات المتنامية.">Full AI stack for growing businesses ready to scale rapidly across all channels.</p><hr class="pc-divider"><ul class="pc-features"><li><span class="pc-check">✓</span><span data-en="3 AI Agents — all channels" data-ar="3 وكلاء — جميع القنوات">3 AI Agents — all channels</span></li><li><span class="pc-check">✓</span><span data-en="Unlimited conversations" data-ar="محادثات غير محدودة">Unlimited conversations</span></li><li><span class="pc-check">✓</span><span data-en="Advanced CRM + Voice AI" data-ar="CRM متقدم + ذكاء صوتي">Advanced CRM + Voice AI</span></li><li><span class="pc-check">✓</span><span data-en="AI sales pipeline" data-ar="مسار مبيعات ذكي">AI sales pipeline</span></li><li><span class="pc-check">✓</span><span data-en="Custom workflow builder" data-ar="أداة بناء سير العمل المخصصة">Custom workflow builder</span></li><li><span class="pc-check">✓</span><span data-en="Weekly analytics dashboard" data-ar="لوحة تحليلات أسبوعية">Weekly analytics dashboard</span></li><li><span class="pc-check">✓</span><span data-en="Priority support + Slack access" data-ar="دعم أولوية + وصول سلاك">Priority support + Slack access</span></li></ul><button class="pc-btn" onclick="nav('contact')" data-en="Get started" data-ar="ابدأ الآن">Get started</button></div>
+        <div class="pc"><span class="pc-tier" data-en="Enterprise" data-ar="المؤسسي">Enterprise</span><div class="pc-price" data-en="Contact" data-ar="تواصل معنا">Contact</div><p class="pc-desc" data-en="Bespoke AI infrastructure for large organizations with complex requirements." data-ar="بنية تحتية ذكاء اصطناعي مخصصة للمؤسسات الكبيرة.">Bespoke AI infrastructure for large organizations with complex requirements.</p><hr class="pc-divider"><ul class="pc-features"><li><span class="pc-check">✓</span><span data-en="Unlimited AI Agents" data-ar="وكلاء ذكاء اصطناعي غير محدودين">Unlimited AI Agents</span></li><li><span class="pc-check">✓</span><span data-en="Dedicated AI infrastructure" data-ar="بنية تحتية مخصصة">Dedicated AI infrastructure</span></li><li><span class="pc-check">✓</span><span data-en="Custom model fine-tuning" data-ar="ضبط نموذج مخصص">Custom model fine-tuning</span></li><li><span class="pc-check">✓</span><span data-en="Full CRM suite + all integrations" data-ar="مجموعة CRM كاملة">Full CRM suite + all integrations</span></li><li><span class="pc-check">✓</span><span data-en="99.9% SLA uptime guarantee" data-ar="ضمان تشغيل 99.9%">99.9% SLA uptime guarantee</span></li><li><span class="pc-check">✓</span><span data-en="Dedicated account team" data-ar="فريق حساب مخصص">Dedicated account team</span></li><li><span class="pc-check">✓</span><span data-en="On-site training & setup" data-ar="تدريب وإعداد في الموقع">On-site training & setup</span></li></ul><button class="pc-btn" onclick="nav('contact')" data-en="Contact sales" data-ar="تواصل مع المبيعات">Contact sales</button></div>
+      </div>
+      <p style="margin-top:24px;color:var(--muted);font-size:14px"><strong style="color:var(--white)" data-en="All plans include:" data-ar="جميع الخطط تشمل:">All plans include:</strong> <span data-en="Free onboarding · Dedicated success manager · 24/7 support · Custom integrations" data-ar="إعداد مجاني · مدير نجاح مخصص · دعم 24/7 · تكاملات مخصصة">Free onboarding · Dedicated success manager · 24/7 support · Custom integrations</span></p>
+    </div>
+  </div>
+  <footer><div class="footer-inner"><div class="footer-bottom"><span class="footer-copy" data-en="© 2025 NASER AGENT." data-ar="© 2025 ناصر إيجنت.">© 2025 NASER AGENT.</span><div class="footer-legal"><a onclick="nav('home')" data-en="Home" data-ar="الرئيسية">Home</a><a onclick="nav('contact')" data-en="Contact" data-ar="اتصل">Contact</a></div></div></div></footer>
+</div>
+
+<!-- ═══════════════ DEMO PAGE — CINEMATIC ═══════════════ -->
+<div class="page" id="page-demo">
+  <div class="demo-cinematic">
+    <!-- Starfield canvas -->
+    <canvas id="demo-stars"></canvas>
+    <!-- Effects -->
+    <div class="scanlines" aria-hidden="true"></div>
+    <div class="demo-vignette" aria-hidden="true"></div>
+    <!-- Corner decorations -->
+    <div class="corner-deco tl" aria-hidden="true"></div>
+    <div class="corner-deco tr" aria-hidden="true"></div>
+    <div class="corner-deco bl" aria-hidden="true"></div>
+    <div class="corner-deco br" aria-hidden="true"></div>
+    <!-- HUD Top bar -->
+    <div class="demo-hud-top">
+      <div class="hud-brand">
+        <div class="hud-logo">N</div>
+        <span class="hud-title" data-en="NASER AGENT" data-ar="ناصر إيجنت">NASER AGENT</span>
+        <span class="hud-tag" data-en="LIVE AI" data-ar="ذكاء مباشر">LIVE AI</span>
+      </div>
+      <div class="hud-metrics">
+        <div class="hud-metric"><span class="hud-metric-n">2.1s</span><span class="hud-metric-l" data-en="Latency" data-ar="الكمون">Latency</span></div>
+        <div class="hud-metric"><span class="hud-metric-n">99.9%</span><span class="hud-metric-l" data-en="Uptime" data-ar="التشغيل">Uptime</span></div>
+        <div class="hud-metric"><span class="hud-metric-n" id="liveMsgs2">3,847</span><span class="hud-metric-l" data-en="Msgs/day" data-ar="رسائل/يوم">Msgs/day</span></div>
+        <div class="hud-metric"><span class="hud-metric-n">94%</span><span class="hud-metric-l" data-en="Resolution" data-ar="الحل">Resolution</span></div>
+      </div>
+    </div>
+    <!-- Main Stage -->
+    <div class="demo-stage">
+      <!-- Left info panel -->
+      <div class="demo-info-panel">
+        <div class="hero-badge reveal" style="margin-bottom:0">
+          <div class="badge-pulse"><div class="badge-dot"></div></div>
+          <span class="badge-txt" data-en="Actual production AI" data-ar="ذكاء اصطناعي إنتاجي فعلي">Actual production AI</span>
+        </div>
+        <h2 class="demo-info-title reveal delay-1">
+          <span data-en="TALK TO" data-ar="تحدث مع">TALK TO</span>
+          <span data-en="NASER AGENT." data-ar="ناصر إيجنت.">NASER AGENT.</span>
+        </h2>
+        <p class="demo-info-sub reveal delay-2" data-en="Ask about services, pricing, or automation strategy. This is the same AI powering real client businesses — not a simulation." data-ar="اسأل عن الخدمات أو الأسعار أو استراتيجية الأتمتة. هذا هو نفس الذكاء الاصطناعي الذي يدعم أعمال العملاء الفعليين.">Ask about services, pricing, or automation strategy. This is the same AI powering real client businesses — not a simulation.</p>
+        <div class="demo-metrics reveal delay-3">
+          <div class="demo-metric-card"><span class="dmc-n">2.1s</span><span class="dmc-l" data-en="Response time" data-ar="وقت الاستجابة">Response time</span></div>
+          <div class="demo-metric-card"><span class="dmc-n" style="color:var(--green)">99.9%</span><span class="dmc-l" data-en="Uptime" data-ar="التشغيل">Uptime</span></div>
+          <div class="demo-metric-card"><span class="dmc-n" id="demoMsgCount">3,847</span><span class="dmc-l" data-en="Today" data-ar="اليوم">Today</span></div>
+          <div class="demo-metric-card"><span class="dmc-n">94%</span><span class="dmc-l" data-en="Resolution" data-ar="الحل">Resolution</span></div>
+        </div>
+        <div class="demo-quick-actions reveal delay-4">
+          <div class="demo-quick-label" data-en="Quick questions" data-ar="أسئلة سريعة">Quick questions</div>
+          <div class="demo-chips">
+            <button class="cin-chip" onclick="cinQMsg('What services do you offer?')" data-en="Services" data-ar="الخدمات">Services</button>
+            <button class="cin-chip" onclick="cinQMsg('How much does it cost?')" data-en="Pricing" data-ar="الأسعار">Pricing</button>
+            <button class="cin-chip" onclick="cinQMsg('How does WhatsApp AI work?')" data-en="WhatsApp AI" data-ar="واتساب AI">WhatsApp AI</button>
+            <button class="cin-chip" onclick="cinQMsg('What ROI can I expect?')" data-en="ROI" data-ar="العائد">ROI</button>
+            <button class="cin-chip" onclick="cinQMsg('How fast can you deploy?')" data-en="Deploy speed" data-ar="سرعة النشر">Deploy speed</button>
+          </div>
+        </div>
+      </div>
+      <!-- Right chat panel -->
+      <div class="holo-chat reveal delay-2">
+        <div class="holo-chat-shell">
+          <!-- Top bar -->
+          <div class="chat-cin-top">
+            <div class="chat-cin-left">
+              <div class="chat-cin-av">NA</div>
+              <div>
+                <span class="chat-cin-name" data-en="Naser Agent AI" data-ar="ناصر إيجنت الذكي">Naser Agent AI</span>
+                <span class="chat-cin-status" data-en="Online · Responding instantly" data-ar="متصل · يستجيب فوراً">Online · Responding instantly</span>
+              </div>
+            </div>
+            <div class="chat-cin-right">
+              <span class="cin-hud-badge" data-en="LIVE" data-ar="مباشر">LIVE</span>
+            </div>
+          </div>
+          <!-- Messages -->
+          <div class="chat-cin-msgs" id="cinChatMsgs" role="log" aria-live="polite">
+            <div class="cin-msg bot">
+              <div class="cin-msg-av bot">NA</div>
+              <div class="cin-bubble" data-en="Hi! I'm NASER AGENT. I can tell you about our AI services, help you calculate ROI, or walk you through how we automate businesses like yours. What would you like to know?" data-ar="مرحباً! أنا ناصر إيجنت. يمكنني إخبارك عن خدماتنا، مساعدتك في حساب العائد على الاستثمار، أو توجيهك خلال كيفية أتمتة أعمال مثلك. ماذا تريد أن تعرف؟">Hi! I'm NASER AGENT. I can tell you about our AI services, help you calculate ROI, or walk you through how we automate businesses like yours. What would you like to know?</div>
+            </div>
+          </div>
+          <!-- Chips -->
+          <div class="cin-chips">
+            <button class="cin-chip" onclick="cinQMsg('What services do you offer?')" data-en="Services" data-ar="الخدمات">Services</button>
+            <button class="cin-chip" onclick="cinQMsg('How much does it cost?')" data-en="Pricing" data-ar="الأسعار">Pricing</button>
+            <button class="cin-chip" onclick="cinQMsg('How does WhatsApp AI work?')" data-en="WhatsApp AI" data-ar="واتساب">WhatsApp AI</button>
+            <button class="cin-chip" onclick="cinQMsg('What ROI can I expect?')" data-en="ROI" data-ar="العائد">ROI</button>
+          </div>
+          <!-- Input -->
+          <div class="chat-cin-foot">
+            <input class="cin-inp" id="cinInput" placeholder="Ask anything..." onkeydown="if(event.key==='Enter')cinSend()" autocomplete="off">
+            <button class="cin-send" onclick="cinSend()" aria-label="Send">↑</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <footer><div class="footer-inner"><div class="footer-bottom"><span class="footer-copy" data-en="© 2025 NASER AGENT." data-ar="© 2025 ناصر إيجنت.">© 2025 NASER AGENT.</span><div class="footer-legal"><a onclick="nav('home')" data-en="Home" data-ar="الرئيسية">Home</a><a onclick="nav('contact')" data-en="Get started" data-ar="ابدأ الآن">Get started</a></div></div></div></footer>
+</div>
+
+<!-- ═══════════════ ADMIN PAGE ═══════════════ -->
+<div class="page" id="page-admin">
+  <div id="adminLogin" class="admin-login">
+    <div class="login-card reveal">
+      <div class="login-brand">N</div>
+      <h2 class="login-h" data-en="Welcome back" data-ar="مرحباً بعودتك">Welcome back</h2>
+      <p class="login-sub" data-en="Sign in to your command center" data-ar="سجّل الدخول إلى مركز القيادة">Sign in to your command center</p>
+      <div class="login-err" id="loginErr" role="alert" data-en="Invalid credentials. Please try again." data-ar="بيانات اعتماد غير صحيحة. حاول مجدداً.">Invalid credentials. Please try again.</div>
+      <div class="field"><label for="aUser" data-en="Username" data-ar="اسم المستخدم">Username</label><input id="aUser" type="text" autocomplete="username" onkeydown="if(event.key==='Enter')doLogin()"></div>
+      <div class="field"><label for="aPass" data-en="Password" data-ar="كلمة المرور">Password</label><input id="aPass" type="password" placeholder="••••••••" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()"></div>
+      <button class="login-btn" onclick="doLogin()" data-en="Sign in →" data-ar="تسجيل الدخول ←">Sign in →</button>
+      <p class="login-hint" data-en="Access restricted to authorized users" data-ar="الوصول مقيد بالمستخدمين المعتمدين">Access restricted to authorized users</p>
+    </div>
+  </div>
+  <div id="adminDash" style="display:none" class="dash-wrap">
+    <div class="dash-header">
+      <span class="dash-title" data-en="Command Center" data-ar="مركز القيادة">Command Center</span>
+      <div style="display:flex;gap:10px;align-items:center">
+        <span class="online-badge" data-en="All systems live" data-ar="جميع الأنظمة تعمل">All systems live</span>
+        <button class="btn-sm" onclick="doLogout()" data-en="Sign out" data-ar="تسجيل الخروج">Sign out</button>
+      </div>
+    </div>
+    <div class="kpi-grid" role="list">
+      <div class="kpi" role="listitem"><span class="kpi-label" data-en="Total leads" data-ar="إجمالي العملاء">Total leads</span><span class="kpi-num"id="totalLeads">0</span><span class="kpi-chg up">+23 this week</span></div>
+      <div class="kpi" role="listitem"><span class="kpi-label" data-en="Pipeline" data-ar="المسار">Pipeline</span><span class="kpi-num">$48.2K</span><span class="kpi-chg up">+12.4%</span></div>
+      <div class="kpi" role="listitem"><span class="kpi-label" data-en="Conv. rate" data-ar="معدل التحويل">Conv. rate</span><span class="kpi-num">34%</span><span class="kpi-chg up">+5.2%</span></div>
+      <div class="kpi" role="listitem"><span class="kpi-label" data-en="AI messages" data-ar="رسائل الذكاء الاصطناعي">AI messages</span><span class="kpi-num">1,847</span><span class="kpi-chg up">Today</span></div>
+      <div class="kpi" role="listitem"><span class="kpi-label" data-en="Uptime" data-ar="وقت التشغيل">Uptime</span><span class="kpi-num">99.9%</span><span class="kpi-chg up">30-day avg</span></div>
+    </div>
+    <div class="chart-block">
+      <div class="chart-head"><span class="chart-title" data-en="Revenue pipeline" data-ar="مسار الإيرادات">Revenue pipeline</span><span class="chart-period" data-en="Last 7 days" data-ar="آخر 7 أيام">Last 7 days</span></div>
+      <div class="bars-row" id="dashBars" role="img" aria-label="Revenue chart"></div>
+    </div>
+    <div class="leads-panel">
+      <div class="leads-head">
+        <span class="leads-title" data-en="Lead management" data-ar="إدارة العملاء المحتملين">Lead management</span>
+        <div class="leads-actions">
+          <button class="btn-sm" onclick="exportCSV()" data-en="Export CSV" data-ar="تصدير CSV">Export CSV</button>
+          <button class="btn-sm gold" onclick="showToast('Lead form — connect your CRM.')" data-en="+ Add lead" data-ar="+ إضافة عميل">+ Add lead</button>
+        </div>
+      </div>
+      <div style="overflow-x:auto">
+        <table class="leads-table" aria-label="Leads">
+          <thead><tr><th data-en="Name" data-ar="الاسم">Name</th><th data-en="Company" data-ar="الشركة">Company</th><th data-en="Service" data-ar="الخدمة">Service</th><th data-en="Value" data-ar="القيمة">Value</th><th data-en="Status" data-ar="الحالة">Status</th><th data-en="Date" data-ar="التاريخ">Date</th></tr></thead>
+          <tbody id="leadsTbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ CONTACT PAGE ═══════════════ -->
+<div class="page" id="page-contact">
+  <div class="section">
+    <div class="inner">
+      <div class="contact-layout">
+        <div>
+          <span class="eyebrow reveal" data-en="Get in touch" data-ar="تواصل معنا">Get in touch</span>
+          <h2 class="contact-h reveal delay-1" data-en="Launch your AI system in 48 hours." data-ar="أطلق نظام الذكاء الاصطناعي خلال 48 ساعة.">Launch your AI system<br>in 48 hours.</h2>
+          <p class="contact-sub reveal delay-2" data-en="Our team handles everything — strategy, deployment, integration, and ongoing optimization. You focus on growth." data-ar="فريقنا يتعامل مع كل شيء — الاستراتيجية والنشر والتكامل والتحسين المستمر. أنت تركّز على النمو.">Our team handles everything — strategy, deployment, integration, and ongoing optimization. You focus on growth.</p>
+          <div class="ci-list reveal delay-3">
+            <div class="ci-item"><div class="ci-ico">📧</div><div><span class="ci-label" data-en="Email" data-ar="البريد الإلكتروني">Email</span><span class="ci-val">monaser123654@gmail.com</span></div></div>
+            <div class="ci-item"><div class="ci-ico">💬</div><div><span class="ci-label" data-en="WhatsApp" data-ar="واتساب">WhatsApp</span><span class="ci-val">+20 100 580 3327</span></div></div>
+            <div class="ci-item"><div class="ci-ico">📍</div><div><span class="ci-label" data-en="HQ" data-ar="المقر الرئيسي">HQ</span><span class="ci-val" data-en="Cairo, Egypt" data-ar="القاهرة، مصر">Cairo, Egypt</span></div></div>
+            <div class="ci-item"><div class="ci-ico">⏱️</div><div><span class="ci-label" data-en="Response time" data-ar="وقت الاستجابة">Response time</span><span class="ci-val" data-en="Under 2 min, AI-powered" data-ar="أقل من دقيقتين، مدعوم بالذكاء الاصطناعي">Under 2 min, AI-powered</span></div></div>
+          </div>
+          <div class="timeline-box reveal delay-4">
+            <span class="tl-label" data-en="Deployment timeline" data-ar="الجدول الزمني للنشر">Deployment timeline</span>
+            <div class="tl-step"><div class="tl-node">1</div><span class="tl-text" data-en="Day 1 — Strategy session & system architecture design" data-ar="اليوم 1 — جلسة الاستراتيجية وتصميم هندسة النظام">Day 1 — Strategy session & system architecture design</span></div>
+            <div class="tl-step"><div class="tl-node">2</div><span class="tl-text" data-en="Day 2–3 — AI configuration, training & integrations" data-ar="اليوم 2-3 — تهيئة الذكاء الاصطناعي والتدريب والتكاملات">Day 2–3 — AI configuration, training & integrations</span></div>
+            <div class="tl-step"><div class="tl-node">3</div><span class="tl-text" data-en="Day 4+ — Live deployment, monitoring & optimization" data-ar="اليوم 4+ — النشر المباشر والمراقبة والتحسين">Day 4+ — Live deployment, monitoring & optimization</span></div>
+          </div>
+        </div>
+        <div class="form-card reveal delay-2" role="form" aria-label="Contact form">
+          <div class="fc-row">
+            <div class="fc-field"><label for="fName" data-en="Full name *" data-ar="الاسم الكامل *">Full name *</label><input id="fName" placeholder="Your name" type="text" autocomplete="name"></div>
+            <div class="fc-field"><label for="fCo" data-en="Company" data-ar="الشركة">Company</label><input id="fCo" placeholder="Company" type="text" autocomplete="organization"></div>
+          </div>
+          <div class="fc-field"><label for="fEmail" data-en="Email address *" data-ar="البريد الإلكتروني *">Email address *</label><input id="fEmail" placeholder="you@company.com" type="email" autocomplete="email"></div>
+          <div class="fc-field"><label for="fSvc" data-en="Service interest" data-ar="الخدمة المطلوبة">Service interest</label>
+            <select id="fSvc"><option value="" data-en="Select a service…" data-ar="اختر خدمة…">Select a service…</option><option data-en="WhatsApp AI Agents" data-ar="وكلاء واتساب الذكيون">WhatsApp AI Agents</option><option data-en="Voice AI Agents" data-ar="وكلاء الذكاء الصوتي">Voice AI Agents</option><option data-en="CRM Automation" data-ar="أتمتة إدارة العملاء">CRM Automation</option><option data-en="Telegram AI Systems" data-ar="أنظمة تيليجرام الذكية">Telegram AI Systems</option><option data-en="AI Sales Systems" data-ar="أنظمة المبيعات الذكية">AI Sales Systems</option><option data-en="Full Automation Suite" data-ar="مجموعة الأتمتة الكاملة">Full Automation Suite</option></select>
+          </div>
+          <div class="fc-field"><label for="fMsg" data-en="Message" data-ar="الرسالة">Message</label><textarea id="fMsg" placeholder="Tell us about your goals and current challenges…"></textarea></div>
+          <button class="submit-btn" id="submitBtn" onclick="submitForm()" data-en="Send message →" data-ar="إرسال الرسالة ←">Send message →</button>
+          <p style="text-align:center;margin-top:14px;font-size:12px;color:rgba(255,255,255,.2)" data-en="Or reach us directly on WhatsApp for an instant response" data-ar="أو تواصل معنا مباشرة على واتساب للحصول على رد فوري">Or reach us directly on WhatsApp for an instant response</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <footer><div class="footer-inner"><div class="footer-bottom"><span class="footer-copy" data-en="© 2025 NASER AGENT." data-ar="© 2025 ناصر إيجنت.">© 2025 NASER AGENT.</span><div class="footer-legal"><a onclick="nav('home')" data-en="Home" data-ar="الرئيسية">Home</a><a onclick="nav('pricing')" data-en="Pricing" data-ar="الأسعار">Pricing</a></div></div></div></footer>
+</div>
+
+<!-- TOAST -->
+<div id="toast" role="status" aria-live="polite"><div class="toast-dot"></div><span id="toastMsg"></span></div>
+
+<script>
+'use strict';
+
+/* ══ CONFIG ══ */
+const CFG={waNumber:'201005803327',adminUser:'mohamed',adminHash:btoa('MO_NASER2007')};
+function esc(s){if(s==null)return'';return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#x27;')}
+
+/* ══ LOADER ══ */
+const loaderMsgs=['INITIALIZING','LOADING AI SYSTEMS','CALIBRATING AGENTS','READY'];
+let loaderPct=0,loaderIdx=0;
+const lBar=document.getElementById('loaderBar'),lTxt=document.getElementById('loaderTxt');
+const loaderInterval=setInterval(()=>{
+  loaderPct=Math.min(loaderPct+(Math.random()*4+2),100);
+  lBar.style.width=loaderPct+'%';
+  const idx=Math.min(Math.floor(loaderPct/33),3);
+  if(idx!==loaderIdx){loaderIdx=idx;lTxt.textContent=loaderMsgs[loaderIdx]}
+  if(loaderPct>=100){
+    clearInterval(loaderInterval);lTxt.textContent='READY';
+    setTimeout(()=>{
+      document.getElementById('loader').classList.add('out');
+      setTimeout(()=>{document.getElementById('loader').style.display='none'},900);
+      initReveal();initCounters();
+      setTimeout(()=>{buildSparklines();buildN8nWorkflow()},400);
+    },500);
+  }
+},40);
+
+/* ══ SCROLL ══ */
+const prog=document.getElementById('scroll-prog');
+window.addEventListener('scroll',()=>{
+  const h=document.documentElement.scrollHeight-window.innerHeight;
+  prog.style.width=(window.scrollY/h*100)+'%';
+  document.getElementById('mainNav').classList.toggle('scrolled',window.scrollY>20);
+},{passive:true});
+
+/* ══ PARTICLES BG ══ */
+const cvs=document.getElementById('bg-canvas'),ctx=cvs?cvs.getContext('2d'):null;
+let W=0,H=0,particles=[];
+function resizeCvs(){W=cvs.width=window.innerWidth;H=cvs.height=window.innerHeight}
+class Particle{constructor(){this.reset()}reset(){this.x=Math.random()*W;this.y=Math.random()*H;this.vx=(Math.random()-.5)*.3;this.vy=(Math.random()-.5)*.3;this.alpha=Math.random()*.3+.05;this.r=Math.random()*1.2+.3}}
+function initPtcl(){particles=[];const n=Math.min(Math.floor(W*H/15000),60);for(let i=0;i<n;i++)particles.push(new Particle())}
+function drawPtcl(){
+  if(!ctx)return;ctx.clearRect(0,0,W,H);
+  const DSQ=120*120;
+  for(const p of particles){p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>W)p.vx*=-1;if(p.y<0||p.y>H)p.vy*=-1;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fillStyle=`rgba(245,200,66,${p.alpha})`;ctx.fill()}
+  for(let i=0;i<particles.length;i++){for(let j=i+1;j<particles.length;j++){const dx=particles[i].x-particles[j].x,dy=particles[i].y-particles[j].y,dSq=dx*dx+dy*dy;if(dSq<DSQ){const a=(1-Math.sqrt(dSq)/120)*.04;ctx.beginPath();ctx.moveTo(particles[i].x,particles[i].y);ctx.lineTo(particles[j].x,particles[j].y);ctx.strokeStyle=`rgba(124,58,237,${a})`;ctx.lineWidth=.5;ctx.stroke()}}}
+  requestAnimationFrame(drawPtcl);
+}
+if(cvs&&ctx){resizeCvs();initPtcl();drawPtcl()}
+let rDeb;window.addEventListener('resize',()=>{clearTimeout(rDeb);rDeb=setTimeout(()=>{resizeCvs();initPtcl()},200)});
+
+/* ══ DEMO STARFIELD ══ */
+let demoStarsCvs=null,demoCtx=null,demoStars=[];
+function initDemoStars(){
+  demoStarsCvs=document.getElementById('demo-stars');if(!demoStarsCvs)return;
+  demoCtx=demoStarsCvs.getContext('2d');
+  resizeDemoStars();
+  demoStars=Array.from({length:200},()=>({x:Math.random()*demoStarsCvs.width,y:Math.random()*demoStarsCvs.height,r:Math.random()*1.5+.2,a:Math.random(),speed:Math.random()*.3+.05,twinkle:Math.random()*Math.PI*2}));
+  animDemoStars();
+}
+function resizeDemoStars(){if(!demoStarsCvs)return;demoStarsCvs.width=demoStarsCvs.parentElement.offsetWidth||window.innerWidth;demoStarsCvs.height=demoStarsCvs.parentElement.offsetHeight||window.innerHeight}
+function animDemoStars(){
+  if(!demoCtx||!demoStarsCvs)return;
+  demoCtx.clearRect(0,0,demoStarsCvs.width,demoStarsCvs.height);
+  const t=Date.now()/1000;
+  for(const s of demoStars){
+    s.twinkle+=0.01;
+    const alpha=s.a*(.5+.5*Math.sin(s.twinkle));
+    demoCtx.beginPath();demoCtx.arc(s.x,s.y,s.r,0,Math.PI*2);
+    demoCtx.fillStyle=`rgba(255,255,255,${alpha})`;demoCtx.fill();
+    s.y+=s.speed;if(s.y>demoStarsCvs.height){s.y=0;s.x=Math.random()*demoStarsCvs.width}
+  }
+  // nebula streaks
+  demoCtx.save();
+  demoCtx.globalAlpha=0.03;
+  const ng=demoCtx.createRadialGradient(demoStarsCvs.width*.3,demoStarsCvs.height*.4,0,demoStarsCvs.width*.3,demoStarsCvs.height*.4,300);
+  ng.addColorStop(0,'rgba(124,58,237,1)');ng.addColorStop(1,'transparent');
+  demoCtx.fillStyle=ng;demoCtx.fillRect(0,0,demoStarsCvs.width,demoStarsCvs.height);
+  const ng2=demoCtx.createRadialGradient(demoStarsCvs.width*.7,demoStarsCvs.height*.6,0,demoStarsCvs.width*.7,demoStarsCvs.height*.6,200);
+  ng2.addColorStop(0,'rgba(245,200,66,1)');ng2.addColorStop(1,'transparent');
+  demoCtx.fillStyle=ng2;demoCtx.fillRect(0,0,demoStarsCvs.width,demoStarsCvs.height);
+  demoCtx.restore();
+  requestAnimationFrame(animDemoStars);
+}
+
+/* ══ REVEAL ══ */
+function initReveal(){
+  const els=document.querySelectorAll('.reveal,.reveal-left,.reveal-right,.reveal-scale');
+  const obs=new IntersectionObserver(ents=>{ents.forEach(e=>{if(e.isIntersecting)e.target.classList.add('in')})},{threshold:.1});
+  els.forEach(el=>obs.observe(el));
+}
+
+/* ══ NAV ══ */
+let adminAuth=false;
+function nav(p){
+  document.querySelectorAll('.page').forEach(el=>el.classList.remove('active'));
+  document.querySelectorAll('.nav-links a').forEach(el=>el.classList.remove('active'));
+  const page=document.getElementById('page-'+p);
+  if(page){page.classList.add('active');window.scrollTo(0,0)}
+  const nb=document.getElementById('nl-'+p);if(nb)nb.classList.add('active');
+  if(p==='admin'&&adminAuth){buildLeads();buildDashBars()}
+  if(p==='demo'){setTimeout(initDemoStars,100)}
+  closeMobile();setTimeout(initReveal,100);
+}
+function toggleMobile(){const m=document.getElementById('mobileMenu'),b=document.getElementById('hamburgerBtn');const o=m.classList.toggle('open');b.setAttribute('aria-expanded',o)}
+function closeMobile(){document.getElementById('mobileMenu').classList.remove('open');document.getElementById('hamburgerBtn').setAttribute('aria-expanded','false')}
+
+/* ══ TOAST ══ */
+let _tt=null;
+function showToast(msg,type){
+  const el=document.getElementById('toast'),me=document.getElementById('toastMsg');
+  me.textContent=msg;el.classList.toggle('error',type==='error');el.classList.add('show');
+  if(_tt)clearTimeout(_tt);_tt=setTimeout(()=>el.classList.remove('show'),3600);
+}
+
+/* ══ COUNTERS ══ */
+function initCounters(){
+  function count(id,target,suffix){const el=document.getElementById(id);if(!el)return;let v=0;const step=Math.ceil(target/60);const iv=setInterval(()=>{v=Math.min(v+step,target);el.textContent=v.toLocaleString()+(suffix||'');if(v>=target)clearInterval(iv)},20)}
+  count('c1',500,'+');count('c2',98,'%');count('c3',50,'+');
+  count('wf-exec',8420,'');count('wf-leads',1247,'');
+}
+
+/* ══ SPARKLINES ══ */
+function drawSpark(id,data,color){
+  const c=document.getElementById(id);if(!c)return;
+  const ctx=c.getContext('2d');c.width=c.parentElement?c.parentElement.offsetWidth||140:140;c.height=28;
+  const max=Math.max(...data),min=Math.min(...data),sx=c.width/(data.length-1),sy=c.height/((max-min)||1);
+  ctx.clearRect(0,0,c.width,c.height);
+  const grad=ctx.createLinearGradient(0,0,0,c.height);grad.addColorStop(0,color.replace('.7','.15'));grad.addColorStop(1,'transparent');
+  ctx.beginPath();data.forEach((v,i)=>{const x=i*sx,y=c.height-(v-min)*sy;i===0?ctx.moveTo(x,y):ctx.lineTo(x,y)});
+  ctx.strokeStyle=color;ctx.lineWidth=1.5;ctx.stroke();
+  ctx.lineTo((data.length-1)*sx,c.height);ctx.lineTo(0,c.height);ctx.closePath();ctx.fillStyle=grad;ctx.fill();
+}
+function buildSparklines(){
+  drawSpark('sp1',[8,12,9,16,14,18,14,20,22],'rgba(245,200,66,0.8)');
+  drawSpark('sp2',[22,28,24,35,30,38,32,42,45],'rgba(6,182,212,0.8)');
+  drawSpark('sp3',[28,30,26,34,32,36,33,38,40],'rgba(16,185,129,0.8)');
+  const row=document.getElementById('hdBarsMain');
+  if(row&&!row.children.length){
+    const vals=[38,52,44,71,63,48,58];
+    vals.forEach((v,i)=>{const b=document.createElement('div');b.className='hd-b';b.style.cssText=`height:${Math.round(v/71*48)}px;background:${i===3?'rgba(245,200,66,0.7)':'rgba(124,58,237,0.35)'};flex:1`;row.appendChild(b)});
+  }
+}
+window.addEventListener('resize',buildSparklines);
+
+/* ══════════════════════════════════════════
+   N8N WORKFLOW 3D DARK
+══════════════════════════════════════════ */
+const N8N_NODES=[
+  {id:'trigger', x:5,  y:42, icon:'⚡', label:'WEBHOOK', sub:'Trigger', accent:'#f5c842', glow:'rgba(245,200,66,0.4)', glowBg:'rgba(245,200,66,0.06)', execTime:'0ms', data:'847 req/hr'},
+  {id:'router',  x:22, y:20, icon:'🧠', label:'AI ROUTER', sub:'Intent Analysis', accent:'#a78bfa', glow:'rgba(167,139,250,0.4)', glowBg:'rgba(167,139,250,0.06)', execTime:'180ms', data:'94% accuracy'},
+  {id:'whatsapp',x:40, y:8,  icon:'💬', label:'WHATSAPP', sub:'Send Message', accent:'#10b981', glow:'rgba(16,185,129,0.4)', glowBg:'rgba(16,185,129,0.06)', execTime:'120ms', data:'2.1s avg reply'},
+  {id:'voice',   x:40, y:32, icon:'🎙️', label:'VOICE AI', sub:'Call Handler', accent:'#06b6d4', glow:'rgba(6,182,212,0.4)', glowBg:'rgba(6,182,212,0.06)', execTime:'210ms', data:'800 calls/day'},
+  {id:'crm',     x:60, y:20, icon:'📊', label:'CRM SYNC', sub:'HubSpot · Salesforce', accent:'#f97316', glow:'rgba(249,115,22,0.4)', glowBg:'rgba(249,115,22,0.06)', execTime:'95ms', data:'Zero data entry'},
+  {id:'ai_agent',x:76, y:8,  icon:'🤖', label:'AI AGENT', sub:'Lead Qualification', accent:'#f5c842', glow:'rgba(245,200,66,0.4)', glowBg:'rgba(245,200,66,0.06)', execTime:'340ms', data:'34% conv. rate'},
+  {id:'slack',   x:76, y:32, icon:'🔔', label:'NOTIFY', sub:'Slack · Email', accent:'#818cf8', glow:'rgba(129,140,248,0.4)', glowBg:'rgba(129,140,248,0.06)', execTime:'55ms', data:'Instant alerts'},
+  {id:'close',   x:92, y:20, icon:'✅', label:'CLOSE DEAL', sub:'Pipeline Update', accent:'#10b981', glow:'rgba(16,185,129,0.4)', glowBg:'rgba(16,185,129,0.06)', execTime:'0ms', data:'Auto-booked'},
+];
+const N8N_EDGES=[
+  ['trigger','router'],
+  ['router','whatsapp'],
+  ['router','voice'],
+  ['whatsapp','crm'],
+  ['voice','crm'],
+  ['crm','ai_agent'],
+  ['crm','slack'],
+  ['ai_agent','close'],
+  ['slack','close'],
+];
+
+let n8nBuilt=false;
+let flowParticles=[];
+let n8nAnimId=null;
+
+function buildN8nWorkflow(){
+  if(n8nBuilt)return;n8nBuilt=true;
+  const wrap=document.getElementById('n8nCanvasWrap');
+  const svg=document.getElementById('n8nSvg');
+  const nodesLayer=document.getElementById('n8nNodes');
+  if(!wrap||!svg||!nodesLayer)return;
+
+  const scene=document.getElementById('n8nScene');
+  const W=scene.offsetWidth||1000;
+  const H=560;
+
+  // 3D hover tilt on scene
+  scene.addEventListener('mousemove',e=>{
+    const r=scene.getBoundingClientRect();
+    const cx=(e.clientX-r.left)/r.width-.5;
+    const cy=(e.clientY-r.top)/r.height-.5;
+    const rx=cy*-10+6;
+    const ry=cx*6-4;
+    wrap.style.transform=`rotateX(${rx}deg) rotateY(${ry}deg) scale(1.01)`;
+  });
+  scene.addEventListener('mouseleave',()=>{
+    wrap.style.transform='rotateX(18deg) rotateY(-4deg) scale(1)';
+  });
+  
+
+  // place nodes
+  const nodeMap={};
+  N8N_NODES.forEach(n=>{
+    const x=(n.x/100)*W;
+    const y=(n.y/100)*H;
+    nodeMap[n.id]={x,y};
+
+    const el=document.createElement('div');
+    el.className='n8n-node';
+    el.style.cssText=`left:${x}px;top:${y}px;--node-accent:${n.accent};--node-border:${n.accent.replace(')',',0.25)')};--node-glow:${n.glow};--node-glow-bg:${n.glowBg};transform:translate(-50%,-50%)`;
+
+    el.innerHTML=`
+      <div class="n8n-node-body">
+        <div class="n8n-node-connector left"></div>
+        <div class="n8n-node-connector right"></div>
+        <span class="n8n-node-icon">${n.icon}</span>
+        <span class="n8n-node-label">${n.label}</span>
+        <span class="n8n-node-sub">${n.sub}</span>
+        <div class="n8n-node-status">
+          <div class="n8n-status-dot" style="background:${n.accent};box-shadow:0 0 6px ${n.glow}"></div>
+          <span class="n8n-status-txt">Active</span>
+        </div>
+        <div class="n8n-tooltip">
+          <span class="n8n-tt-title">${n.label}</span>
+          <div class="n8n-tt-line"><span>Execution</span><span class="n8n-tt-val">${n.execTime}</span></div>
+          <div class="n8n-tt-line"><span>Stats</span><span class="n8n-tt-val">${n.data}</span></div>
+          <div class="n8n-tt-line"><span>Status</span><span class="n8n-tt-val" style="color:${n.accent}">Running</span></div>
+        </div>
+      </div>`;
+
+    nodesLayer.appendChild(el);
+
+    // staggered entrance
+    el.style.opacity='0';el.style.transform='translate(-50%,-50%) scale(0.7)';
+    const idx=N8N_NODES.indexOf(n);
+    setTimeout(()=>{
+      el.style.transition='opacity 0.6s cubic-bezier(0.16,1,0.3,1), transform 0.6s cubic-bezier(0.34,1.56,0.64,1)';
+      el.style.opacity='1';el.style.transform='translate(-50%,-50%) scale(1)';
+    },600+idx*100);
+  });
+
+  // SVG edges with animated gradient paths
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  svg.style.width=W+'px';svg.style.height=H+'px';
+
+  // defs for glowing markers and gradients
+  const defs=document.createElementNS('http://www.w3.org/2000/svg','defs');
+  svg.appendChild(defs);
+
+  N8N_EDGES.forEach(([fromId,toId],ei)=>{
+    const from=nodeMap[fromId],to=nodeMap[toId];
+    if(!from||!to)return;
+    const fromNode=N8N_NODES.find(n=>n.id===fromId);
+    const toNode=N8N_NODES.find(n=>n.id===toId);
+    const colorFrom=fromNode?fromNode.accent:'#f5c842';
+    const colorTo=toNode?toNode.accent:'#f5c842';
+
+    const gradId='edgeGrad'+ei;
+    const grad=document.createElementNS('http://www.w3.org/2000/svg','linearGradient');
+    grad.setAttribute('id',gradId);
+    grad.setAttribute('gradientUnits','userSpaceOnUse');
+    grad.setAttribute('x1',from.x);grad.setAttribute('y1',from.y);
+    grad.setAttribute('x2',to.x);grad.setAttribute('y2',to.y);
+    const stop1=document.createElementNS('http://www.w3.org/2000/svg','stop');
+    stop1.setAttribute('offset','0%');stop1.setAttribute('stop-color',colorFrom);stop1.setAttribute('stop-opacity','0.5');
+    const stop2=document.createElementNS('http://www.w3.org/2000/svg','stop');
+    stop2.setAttribute('offset','100%');stop2.setAttribute('stop-color',colorTo);stop2.setAttribute('stop-opacity','0.5');
+    grad.appendChild(stop1);grad.appendChild(stop2);defs.appendChild(grad);
+
+    // bezier path
+    const cpx=(from.x+to.x)/2;
+    const cpy1=from.y, cpy2=to.y;
+    const d=`M ${from.x} ${from.y} C ${cpx} ${cpy1} ${cpx} ${cpy2} ${to.x} ${to.y}`;
+
+    // base dim path
+    const basePath=document.createElementNS('http://www.w3.org/2000/svg','path');
+    basePath.setAttribute('d',d);basePath.setAttribute('fill','none');
+    basePath.setAttribute('stroke',`url(#${gradId})`);
+    basePath.setAttribute('stroke-width','1.5');
+    basePath.setAttribute('opacity','0.3');
+    svg.appendChild(basePath);
+
+    // animated glow path
+    const glowPath=document.createElementNS('http://www.w3.org/2000/svg','path');
+    const pl=basePath.getTotalLength?basePath.getTotalLength():200;
+    glowPath.setAttribute('d',d);glowPath.setAttribute('fill','none');
+    glowPath.setAttribute('stroke',`url(#${gradId})`);
+    glowPath.setAttribute('stroke-width','2.5');
+    glowPath.setAttribute('opacity','0.7');
+    glowPath.style.strokeDasharray=`${Math.min(pl*.15,30)} ${pl}`;
+    glowPath.style.strokeDashoffset='0';
+    glowPath.style.animation=`dash${ei} ${2+ei*0.3}s linear infinite`;
+    svg.appendChild(glowPath);
+
+    // keyframe style
+    const styleEl=document.createElement('style');
+    const pathLen=150+ei*10;
+    styleEl.textContent=`@keyframes dash${ei}{from{stroke-dashoffset:0}to{stroke-dashoffset:-${pathLen}px}}`;
+    document.head.appendChild(styleEl);
+
+    // flowing dot
+    const dot=document.createElementNS('http://www.w3.org/2000/svg','circle');
+    dot.setAttribute('r','4');
+    dot.setAttribute('fill',colorFrom);
+    dot.setAttribute('filter',`drop-shadow(0 0 4px ${colorFrom})`);
+    dot.setAttribute('opacity','0.9');
+    svg.appendChild(dot);
+
+    // store for animation
+    flowParticles.push({dot,from,to,cpx,cpy1,cpy2,t:Math.random(),speed:0.004+Math.random()*0.003});
+  });
+
+  animFlowParticles();
+}
+
+function bezierPoint(t,p0x,p0y,p1x,p1y,p2x,p2y,p3x,p3y){
+  const mt=1-t;
+  const x=mt*mt*mt*p0x+3*mt*mt*t*p1x+3*mt*t*t*p2x+t*t*t*p3x;
+  const y=mt*mt*mt*p0y+3*mt*mt*t*p1y+3*mt*t*t*p2y+t*t*t*p3y;
+  return{x,y};
+}
+
+function animFlowParticles(){
+  for(const fp of flowParticles){
+    fp.t=(fp.t+fp.speed)%1;
+    const p=bezierPoint(fp.t,fp.from.x,fp.from.y,fp.cpx,fp.cpy1,fp.cpx,fp.cpy2,fp.to.x,fp.to.y);
+    fp.dot.setAttribute('cx',p.x);fp.dot.setAttribute('cy',p.y);
+  }
+  n8nAnimId=requestAnimationFrame(animFlowParticles);
+}
+
+// Workflow execution counter animation
+setInterval(()=>{
+  const el=document.getElementById('wf-exec');
+  if(el){const v=parseInt(el.textContent.replace(/,/g,''))||8420;el.textContent=(v+Math.floor(Math.random()*3+1)).toLocaleString()}
+},2000);
+
+/* ══ LIVE MSG COUNTER ══ */
+setInterval(()=>{
+  const n=3840+Math.floor(Math.random()*20);
+  ['liveMsgs','liveMsgs2','demoMsgCount'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=n.toLocaleString()});
+},2500);
+
+/* ══ AUTH ══ */
+function doLogin(){
+  const u=document.getElementById('aUser').value.trim(),p=document.getElementById('aPass').value,err=document.getElementById('loginErr');
+  if(u===CFG.adminUser&&btoa(p)===CFG.adminHash){
+    adminAuth=true;err.classList.remove('show');
+    document.getElementById('adminLogin').style.display='none';
+    document.getElementById('adminDash').style.display='block';
+    buildLeads();buildDashBars();showToast('Signed in successfully.');
+  }else{err.classList.add('show');document.getElementById('aPass').value=''}
+}
+function doLogout(){
+  adminAuth=false;
+  document.getElementById('adminLogin').style.display='flex';
+  document.getElementById('adminDash').style.display='none';
+  document.getElementById('aUser').value='';document.getElementById('aPass').value='';
+  document.getElementById('loginErr').classList.remove('show');
+}
+
+/* ══ LEADS DB ══ */
+const leadsDB=[];
+async function buildLeads(){
+  const tb=document.getElementById('leadsTbody');
+  if(!tb)return;
+  tb.innerHTML='';
+  const totalLeadsEl = document.getElementById('totalLeads');
+if(totalLeadsEl) totalLeadsEl.textContent = data.length;
+  const{data,error}=await supabase
+    .from('leads')
+    .select('*')
+    .order('id',{ascending:false});
+  
+  if(error){console.error(error);return}
+  
+  // تحديث الأرقام
+  document.querySelectorAll('.dash-total-leads').forEach(el=>el.textContent=data.length);
+  
+  data.forEach(l=>{
+    const tr=document.createElement('tr');
+    const date=new Date(l.created_at).toLocaleDateString();
+    tr.innerHTML=`
+      <td style="font-weight:600;color:rgba(255,255,255,.85)">${esc(l.name||'-')}</td>
+      <td>${esc(l.company||'-')}</td>
+      <td>${esc(l.service||'-')}</td>
+      <td><input type="number" value="${l.value||0}" 
+style="background:transparent;border:1px solid var(--goldBorder);color:var(--gold);
+font-weight:600;width:80px;padding:4px 8px;border-radius:6px;text-align:center"
+onchange="updateLeadValue(${l.id}, this.value)"/></td>
+      <td><span class="badge new">new</span></td>
+      <td style="color:var(--faint)">${date}</td>
+    `;
+    tb.appendChild(tr);
+  });
+}
+
+async function buildLeads() {
+  const tb = document.getElementById('leadsTbody');
+  if (!tb) return;
+  tb.innerHTML = '';
+
+  const { data, error } = await supabase
+    .from('leads')
+    .select('*')
+    .order('created_at', { ascending: false });
+
+  if (error) { console.error(error); return; }
+
+  // تحديث عدد الـ leads
+  const totalEl = document.getElementById('totalLeads');
+  if (totalEl) totalEl.textContent = data.length;
+
+  data.forEach(l => {
+    const tr = document.createElement('tr');
+    const date = l.created_at ? new Date(l.created_at).toLocaleString() : '-';
+    tr.innerHTML = `
+      <td style="font-weight:600;color:rgba(255,255,255,.85)">${esc(l.name||'-')}</td>
+      <td>${esc(l.company||'-')}</td>
+      <td>${esc(l.service||'-')}</td>
+      <td><input type="number" value="${l.value||0}"
+        style="background:transparent;border:1px solid var(--goldBorder);color:var(--gold);
+        font-weight:600;width:80px;padding:4px 8px;border-radius:6px;text-align:center"
+        onchange="updateLeadValue(${l.id}, this.value)"/></td>
+      <td><span class="badge ${esc(l.status||'new')}">${esc(l.status||'new')}</span></td>
+      <td style="color:var(--faint)">${date}</td>
+    `;
+    tb.appendChild(tr);
+  });
+}
+  async function updateLeadValue(id, value) {
+  const { error } = await supabase
+    .from('leads')
+    .update({ value: parseFloat(value) })
+    .eq('id', id);
+  if(error) console.error(error);
+  else showToast('Value updated ✅');
+}
+
+async function buildDashBars() {
+  const el = document.getElementById('dashBars');
+  if (!el) return;
+  el.innerHTML = '';
+
+  // جيب leads آخر 7 أيام
+  const since = new Date();
+  since.setDate(since.getDate() - 6);
+
+  const { data, error } = await supabase
+    .from('leads')
+    .select('created_at')
+    .gte('created_at', since.toISOString());
+
+  if (error) { console.error(error); return; }
+
+  // اعمل array لآخر 7 أيام
+  const days = ['S','M','T','W','T','F','S'];
+  const counts = Array(7).fill(0);
+  data.forEach(l => {
+    const d = new Date(l.created_at).getDay(); // 0=Sun
+    counts[d]++;
+  });
+
+  const max = Math.max(...counts, 1);
+  const today = new Date().getDay();
+
+  counts.forEach((v, i) => {
+    const w = document.createElement('div'); w.className = 'b-wrap';
+    const b = document.createElement('div'); b.className = 'b-bar';
+    b.style.cssText = `height:${Math.max(Math.round(v / max * 80), 4)}px;
+      background:${i === today ? 'rgba(245,200,66,0.8)' : 'rgba(124,58,237,0.35)'}`;
+    b.setAttribute('title', `${days[i]}: ${v} leads`);
+    const lbl = document.createElement('span'); lbl.className = 'b-lbl'; lbl.textContent = days[i];
+    w.appendChild(b); w.appendChild(lbl); el.appendChild(w);
+  });
+}
+function exportCSV(){
+  const rows=leadsDB.map(l=>[l.name,l.co,l.svc,l.val,l.st].map(v=>`"${v}"`).join(','));
+  const blob=new Blob(['Name,Company,Service,Value,Status\n'+rows.join('\n')],{type:'text/csv'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='naser-agent-leads.csv';a.click();URL.revokeObjectURL(a.href);
+  showToast('Leads exported successfully.');
+}
+
+/* ══ FORM ══ */
+function validateEmail(e){return/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)}
+function submitForm(){
+  const nEl=document.getElementById('fName'), eEl=document.getElementById('fEmail');
+  const n=nEl.value.trim(), e=eEl.value.trim(); let ok=true;
+  
+  [nEl,eEl].forEach(el=>el.classList.remove('invalid'));
+  if(!n){nEl.classList.add('invalid');ok=false}
+  if(!validateEmail(e)){eEl.classList.add('invalid');ok=false}
+  
+  if(!ok){showToast('Please fill in name and a valid email.','error');return}
+  
+  const co=esc(document.getElementById('fCo').value.trim())||'-';
+  const svc=esc(document.getElementById('fSvc').value.trim())||'General';
+  const msg=esc(document.getElementById('fMsg').value.trim())||'No message';
+  
+  // تشغيل فانكشن الحفظ في Supabase والإرسال للـ n8n بالبيانات الحقيقية للمدخلات
+  saveLeadToSupabase({
+    name: n,
+    email: e,
+    company: co,
+    service: svc,
+    message: msg
+  });
+  leadsDB.unshift({name:n,co,svc,val:'TBD',st:'new'});
+  const tb=document.getElementById('leadsTbody');if(tb)tb.innerHTML='';
+  ['fName','fCo','fEmail','fMsg'].forEach(id=>{const el=document.getElementById(id);if(el)el.value=''});
+  document.getElementById('fSvc').value='';
+  const btn=document.getElementById('submitBtn');
+  btn.disabled=true;btn.textContent=(currentLang==='ar'?'جارٍ الإرسال…':'Sending…');
+  setTimeout(()=>{btn.disabled=false;btn.textContent=(currentLang==='ar'?'إرسال الرسالة ←':'Send message →')},3000);
+  try{const text=`🚀 New Lead — Naser Agent\n\n👤 ${n}\n📧 ${e}\n🏢 ${co}\n🛠 ${svc}\n\n💬 ${msg}`;window.open(`https://wa.me/${CFG.waNumber}?text=${encodeURIComponent(text)}`,'_blank','noopener,noreferrer')}catch(err){console.warn(err)}
+  showToast("Message sent! We'll respond within 2 hours.");
+}
+
+/* ══ CINEMATIC CHAT ══ */
+const CIN_KB={
+  services:{en:"We offer 6 AI automation systems:\n\n1. WhatsApp AI Agents — 24/7 autonomous sales & support\n2. Voice AI Agents — handle 800+ calls/day\n3. CRM Automation — zero data entry, full pipeline\n4. Telegram AI Systems — enterprise bots\n5. AI Sales Pipeline — prospect to close, automated\n6. Full Automation Suite — entire business automated\n\nWhich interests you most?",ar:"نقدم 6 أنظمة أتمتة ذكاء اصطناعي:\n\n1. وكلاء واتساب — مبيعات ودعم 24/7\n2. ذكاء صوتي — 800+ مكالمة/يوم\n3. أتمتة CRM — صفر إدخال يدوي\n4. أنظمة تيليجرام — روبوتات مؤسسية\n5. مسار مبيعات ذكي — من البحث للإغلاق\n6. مجموعة الأتمتة الكاملة\n\nأيها يهمك أكثر؟"},
+  pricing:{en:"Our plans are fully custom-quoted based on your needs:\n\nStarter — 1 AI agent, 500 conversations/mo\nProfessional — 3 agents, unlimited, CRM + Voice\nEnterprise — unlimited agents, dedicated infrastructure, SLA\n\nAll include a dedicated onboarding session. Want a custom quote for your business?",ar:"خططنا مخصصة بناءً على احتياجاتك:\n\nالمبتدئ — وكيل واحد، 500 محادثة/شهر\nالاحترافي — 3 وكلاء، غير محدود، CRM + صوت\nالمؤسسي — غير محدود، بنية تحتية مخصصة\n\nتريد عرض سعر مخصص؟"},
+  whatsapp:{en:"Our WhatsApp AI Agents handle entire sales conversations autonomously.\n\n→ Respond in under 2 seconds, 24/7\n→ Multi-language support\n→ Qualify, book & route leads automatically\n→ 3x more conversions within 30 days\n\nThe AI only escalates when truly necessary — your team stays focused on closing.",ar:"وكلاء واتساب لديّنا يتعاملون مع محادثات المبيعات الكاملة بشكل مستقل.\n\n→ يستجيبون في أقل من ثانيتين، 24/7\n→ دعم متعدد اللغات\n→ تأهيل وحجز وتوجيه تلقائي\n→ 3× تحويلات أكثر خلال 30 يوماً"},
+  roi:{en:"Typical client results after 90 days:\n\n→ 70% reduction in support costs\n→ 3x increase in qualified leads\n→ 340% revenue growth on automated channels\n→ 1,200+ hours saved per month\n→ ROI positive within the first week\n\nReady to calculate your specific numbers? Book a strategy call.",ar:"نتائج العملاء النموذجية بعد 90 يوماً:\n\n→ 70% انخفاض في تكاليف الدعم\n→ 3× زيادة في العملاء المؤهلين\n→ 340% نمو في الإيرادات\n→ 1,200+ ساعة موفّرة شهرياً"},
+  deploy:{en:"Deployment is fast — here's our timeline:\n\nDay 1 — Strategy session & system design\nDay 2–3 — AI configuration, training & integrations\nDay 4+ — Live deployment with real-time monitoring\n\nMost clients are live in under 72 hours. We handle everything — you just watch the results.",ar:"النشر سريع — إليك جدولنا الزمني:\n\nاليوم 1 — جلسة الاستراتيجية وتصميم النظام\nاليوم 2-3 — تهيئة الذكاء الاصطناعي والتكاملات\nاليوم 4+ — النشر المباشر مع المراقبة\n\nمعظم العملاء يكونون مباشرين في أقل من 72 ساعة."},
+  default:{en:"Great question! Naser Agent automates your entire customer journey — from first contact to closed deal.\n\nWe deploy AI agents on WhatsApp, voice, Telegram, and CRM in 72 hours. Most clients see measurable ROI within the first week.\n\nWant to see a demo or get a custom quote? Just say the word.",ar:"سؤال رائع! ناصر إيجنت يؤتمت رحلة عملائك الكاملة — من أول اتصال إلى إغلاق الصفقة.\n\nننشر وكلاء الذكاء الاصطناعي على واتساب والصوت وتيليجرام وCRM خلال 72 ساعة."}
+};
+async function cinSend() {
+  const inp = document.getElementById('cinInput');
+  if (!inp) return;
+  const t = inp.value.trim();
+  if (!t) return;
+
+  cinAddMsg(t, 'user');
+  inp.value = '';
+  cinShowTyping();
+
+  const reply = await sendChatToN8N(t);
+  cinRmTyping();
+  cinAddMsg(reply, 'bot');
+}
+function cinAddMsg(text,type){
+  const c=document.getElementById('cinChatMsgs');if(!c)return;
+  const d=document.createElement('div');d.className='cin-msg '+type;
+  const av=document.createElement('div');av.className='cin-msg-av '+(type==='bot'?'bot':'user');
+  av.textContent=type==='bot'?'NA':'You';
+  const b=document.createElement('div');b.className='cin-bubble';b.textContent=text;
+  d.appendChild(av);d.appendChild(b);c.appendChild(d);c.scrollTop=c.scrollHeight;
+}
+function cinShowTyping(){
+  const c=document.getElementById('cinChatMsgs');
+  const d=document.createElement('div');d.className='cin-msg bot';d.id='cinTyping';
+  const av=document.createElement('div');av.className='cin-msg-av bot';av.textContent='NA';
+  const b=document.createElement('div');b.className='cin-bubble cin-typing';b.setAttribute('aria-label','Typing');
+  b.innerHTML='<span></span><span></span><span></span>';
+  d.appendChild(av);d.appendChild(b);c.appendChild(d);c.scrollTop=c.scrollHeight;
+}
+function cinRmTyping(){const t=document.getElementById('cinTyping');if(t)t.remove()}
+
+function cinQMsg(t){const i=document.getElementById('cinInput');if(i)i.value=t;cinSend()}
+
+/* ══ i18n ══ */
+let currentLang='en';
+function toggleLang(){
+  currentLang=currentLang==='en'?'ar':'en';
+  const html=document.documentElement;html.lang=currentLang;html.dir=currentLang==='ar'?'rtl':'ltr';
+  const btn=document.getElementById('langBtn'),mBtn=document.getElementById('mobileLangBtn');
+  if(btn)btn.textContent=currentLang==='ar'?'English':'العربية';
+  if(mBtn)mBtn.textContent=currentLang==='ar'?'English':'العربية';
+  translateAll();
+  const ci=document.getElementById('cinInput');if(ci)ci.placeholder=currentLang==='ar'?'اسأل عن أي شيء...':'Ask anything...';
+  const fm=document.getElementById('fMsg');if(fm)fm.placeholder=currentLang==='ar'?'أخبرنا عن أهدافك…':'Tell us about your goals and current challenges…';
+  const fn=document.getElementById('fName');if(fn)fn.placeholder=currentLang==='ar'?'اسمك':'Your name';
+  const fc=document.getElementById('fCo');if(fc)fc.placeholder=currentLang==='ar'?'الشركة':'Company';
+  const fe=document.getElementById('fEmail');if(fe)fe.placeholder=currentLang==='ar'?'بريدك@شركتك.com':'you@company.com';
+  const h1l2=document.querySelector('.h1-line-2');
+  if(h1l2)h1l2.setAttribute('data-text',currentLang==='ar'?(h1l2.getAttribute('data-ar')||'كل شيء.'):'EVERYTHING.');
+}
+function translateAll(){
+  document.querySelectorAll('[data-en][data-ar]').forEach(el=>{
+    const val=el.getAttribute('data-'+currentLang);
+    if(val){
+      if(el.tagName==='INPUT'||el.tagName==='TEXTAREA'){el.placeholder=val}
+      else if(el.tagName==='OPTION'){el.text=val}
+      else{el.textContent=val}
+    }
+  });
+}
+
+/* ══ PARALLAX ORBS ══ */
+document.addEventListener('mousemove',e=>{
+  const x=(e.clientX/window.innerWidth-.5)*20,y=(e.clientY/window.innerHeight-.5)*20;
+  const orbs=document.querySelectorAll('.orb');
+  orbs[0]&&(orbs[0].style.transform=`translate(${x*.8}px,${y*.8}px)`);
+  orbs[1]&&(orbs[1].style.transform=`translate(${-x*.5}px,${-y*.5}px)`);
+  orbs[2]&&(orbs[2].style.transform=`translate(${x*.3}px,${y*.3}px)`);
+});
+// 1. ربط الفرونت إند بـ Supabase
+const supabaseUrl = 'https://pzbxmeqqkgbweokqpyse.supabase.co';
+const supabaseKey = 'sb_publishable_JGfLWybFbVlT8r4Mal2Anw_r5CZcpVX'; 
+var supabase = window.supabase.createClient(supabaseUrl, supabaseKey);
+
+// 2. فانكشن حفظ البيانات في Supabase
+async function saveLeadToSupabase(leadData) {
+  try {
+    const { data, error } = await supabase
+      .from('leads')
+      .insert([{
+        name: leadData.name,
+        email: leadData.email,
+        company: leadData.company || '',
+        service: leadData.service || '',
+        message: leadData.message,
+        status: 'new'
+      }]);
+    if (error) console.error('Supabase error:', error.message);
+    else console.log('Supabase OK ✅');
+  } catch (err) {
+    console.error('Supabase failed:', err.message);
+  }
+  
+  // ابعت لـ n8n دايماً بغض النظر عن Supabase
+  sendToN8NWebhook(leadData);
+
+}
+
+// 3. فانكشن الإرسال للـ n8n Webhook (تست لايف)
+async function sendToN8NWebhook(leadData) {
+  const n8nWebhookUrl = 'https://january-drop-down-crept.ngrok-free.dev/webhook/naser'; 
+  
+  try {
+    await fetch(n8nWebhookUrl, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(leadData)
+    });
+    console.log('تم إرسال البيانات إلى n8n بنجاح! 🚀');
+  } catch (err) {
+    console.error('مشكلة في إرسال البيانات للـ n8n:', err);
+  }
+}
+async function updateHeroStats() {
+  const { data, error } = await supabase
+    .from('leads')
+    .select('value, status, created_at');
+
+  if (error) return;
+
+  // إجمالي الـ value
+  const totalValue = data.reduce((sum, l) => sum + (parseFloat(l.value) || 0), 0);
+
+  // leads الشهر الحالي vs الشهر اللي فات
+  const now = new Date();
+  const thisMonth = data.filter(l => new Date(l.created_at).getMonth() === now.getMonth()).length;
+  const lastMonth = data.filter(l => new Date(l.created_at).getMonth() === now.getMonth() - 1).length;
+  const growth = lastMonth > 0 ? Math.round(((thisMonth - lastMonth) / lastMonth) * 100) : 0;
+
+  // won deals
+  const won = data.filter(l => l.status === 'won').length;
+
+  // تحديث الـ Hero dashboard cards
+  const hdCards = document.querySelectorAll('.hd-value');
+  if (hdCards[0]) hdCards[0].textContent = totalValue >= 1000
+    ? `$${(totalValue/1000).toFixed(1)}K` : `$${totalValue}`;
+  if (hdCards[1]) hdCards[1].textContent = data.length;
+  if (hdCards[2]) hdCards[2].textContent = won;
+
+  // تحديث الـ delta (النسبة)
+  const hdDeltas = document.querySelectorAll('.hd-delta');
+  if (hdDeltas[0]) hdDeltas[0].textContent = `↑ ${growth > 0 ? growth : 0}%`;
+
+  // تحديث الـ stats bar في الهيرو
+  const statNums = document.querySelectorAll('.stat-n');
+  statNums.forEach(s => {
+    if (s.textContent.includes('48') || s.textContent.includes('K')) {
+      s.textContent = totalValue >= 1000 ? `$${(totalValue/1000).toFixed(1)}K` : `$${totalValue}`;
+    }
+  });
+  function detectLanguage(text) {
+  const arabicRegex = /[\u0600-\u06FF]/;
+  return arabicRegex.test(text) ? "ar" : "en";
+}
+
+const userMessage = message;
+
+const language = detectLanguage(userMessage);
+
+const systemPrompt =
+  language === "ar"
+    ? `
+You are Naser Agent.
+
+Reply ONLY in Egyptian Arabic.
+Keep replies short, smart, human, and persuasive.
+Never use English unless the user does.
+`
+    : `
+You are Naser Agent.
+
+Reply ONLY in English.
+Keep replies short, smart, human, and persuasive.
+`;
+
+const completion = await openai.chat.completions.create({
+  model: "gpt-4.1-mini",
+  messages: [
+    {
+      role: "system",
+      content: systemPrompt,
+    },
+    {
+      role: "user",
+      content: userMessage,
+    },
+  ],
+});
+}
+async function sendChatToN8N(userMessage) {
+  const webhookUrl = 'https://n8n-production-62fa.up.railway.app/webhook/agent';
+  
+  try {
+    const response = await fetch(webhookUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message: userMessage, language: currentLang})
+       
+    });
+    const data = await response.json();
+    return data.output || data.text || 'No response';
+  } catch (err) {
+    console.error(err);
+    return 'Sorry, something went wrong. Please try again.'; // ← غير ده
+  }
+}
+</script>
+</body>
+</html>
